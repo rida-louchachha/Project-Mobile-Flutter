@@ -1,0 +1,48 @@
+@import "@ionic/angular/css/core.css";
+@import "@ionic/angular/css/normalize.css";
+@import "@ionic/angular/css/structure.css";
+@import "@ionic/angular/css/typography.css";
+@import "@ionic/angular/css/display.css";
+@import "@ionic/angular/css/padding.css";
+@import "@ionic/angular/css/float-elements.css";
+@import "@ionic/angular/css/text-alignment.css";
+@import "@ionic/angular/css/text-transformation.css";
+@import "@ionic/angular/css/flex-utils.css";
+
+* {
+  font-family: 'SF Pro Display', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+}
+
+body {
+  background: var(--app-background);
+  color: var(--app-white);
+}
+
+ion-content {
+  --background: var(--app-background);
+}
+
+ion-modal, ion-alert {
+  --background: var(--app-surface);
+}
+
+ion-alert {
+  .alert-wrapper {
+    background: var(--app-surface) !important;
+    border-radius: 16px !important;
+  }
+  .alert-title {
+    color: var(--app-white) !important;
+  }
+  .alert-message {
+    color: var(--app-white-70) !important;
+  }
+}
+
+ion-toast {
+  --border-radius: 10px;
+}
+
+[hidden] {
+  display: none !important;
+}
