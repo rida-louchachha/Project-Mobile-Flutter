@@ -1,0 +1,168 @@
+import 'package:dio/dio.dart';
+import '../core/constants.dart';
+import '../models/student_model.dart';
+import 'offline_student_store.dart';
+
+/// Talks to the gestion-etudiants REST API.
+///
+/// Every call tries the real gateway first. When it cannot be reached — the
+/// service is not running, or the context path is not deployed — the call is
+/// served from [OfflineStudentStore] instead of failing, so the Students
+/// screens stay usable. [usingOfflineData] says which of the two answered, so
+/// the UI can be honest about what is on screen.
+class StudentService {
+  final Dio _dio;
+
+  StudentService(this._dio);
+
+  static bool _offline = false;
+
+  /// True when the last call fell back to the built-in data.
+  static bool get usingOfflineData => _offline;
+
+  OfflineStudentStore get _store => OfflineStudentStore.instance;
+
+  String get _base =>
+      '${ApiConstants.resolvedStudentApiBase}${ApiConstants.etudiantsEndpoint}';
+
+  /// Runs [live]; if the backend is unreachable, returns [fallback] instead.
+  /// A genuine API answer — including a 4xx the server deliberately returned
+  /// for a bad request — is never swallowed.
+  Future<T> _withFallback<T>(
+    Future<T> Function() live,
+    T Function() fallback,
+  ) async {
+    try {
+      final result = await live();
+      _offline = false;
+      return result;
+    } on DioException catch (e) {
+      if (_isBackendUnavailable(e)) {
+        _offline = true;
+        return fallback();
+      }
+      rethrow;
+    }
+  }
+
+  /// Distinguishes "the API is not there" from "the API said no".
+  bool _isBackendUnavailable(DioException e) {
+    switch (e.type) {
+      case DioExceptionType.connectionTimeout:
+      case DioExceptionType.connectionError:
+      case DioExceptionType.sendTimeout:
+      case DioExceptionType.receiveTimeout:
+      case DioExceptionType.unknown:
+        return true;
+      case DioExceptionType.badResponse:
+        // 404/501 here means nothing is deployed at that context path.
+        final code = e.response?.statusCode ?? 0;
+        return code == 404 || code == 501 || code == 502 || code == 503;
+      default:
+        return false;
+    }
+  }
+
+  // GET /etudiants
+  Future<List<Student>> getAll() {
+    return _withFallback(
+      () async {
+        final response = await _dio.get(_base);
+        final list = response.data as List? ?? [];
+        return list.map((e) => Student.fromJson(e)).toList();
+      },
+      () => _store.getAll(),
+    );
+  }
+
+  // GET /etudiants/{id}
+  Future<Student> getById(int id) {
+    return _withFallback(
+      () async {
+        final response = await _dio.get('$_base/$id');
+        return Student.fromJson(response.data);
+      },
+      () => _store.getById(id),
+    );
+  }
+
+  // POST /etudiants
+  Future<void> create(Student student) {
+    return _withFallback(
+      () async => _dio.post(_base, data: student.toJson()),
+      () => _store.create(student),
+    );
+  }
+
+  // PUT /etudiants/{id}
+  Future<void> update(int id, Student student) {
+    return _withFallback(
+      () async => _dio.put('$_base/$id', data: student.toJson()),
+      () => _store.update(id, student),
+    );
+  }
+
+  // DELETE /etudiants/{id}
+  Future<void> delete(int id) {
+    return _withFallback(
+      () async => _dio.delete('$_base/$id'),
+      () => _store.delete(id),
+    );
+  }
+
+  // GET /etudiants/{id}/notes
+  Future<List<StudentNote>> getNotes(int id) {
+    return _withFallback(
+      () async {
+        final response = await _dio.get('$_base/$id/notes');
+        final list = response.data is List ? response.data as List : [];
+        return list.map((e) => StudentNote.fromJson(e)).toList();
+      },
+      () => _store.getNotes(id),
+    );
+  }
+
+  // GET /etudiants/{id}/moyenne
+  Future<double> getMoyenne(int id) {
+    return _withFallback(
+      () async {
+        final response = await _dio.get('$_base/$id/moyenne');
+        if (response.data is num) return (response.data as num).toDouble();
+        if (response.data is Map) {
+          final val = response.data['moyenne'] ?? response.data['average'] ?? 0;
+          return (val as num).toDouble();
+        }
+        return 0;
+      },
+      () => _store.getMoyenne(id),
+    );
+  }
+
+  // GET /etudiants/{id}/parcours
+  Future<dynamic> getParcours(int id) {
+    return _withFallback(
+      () async {
+        final response = await _dio.get('$_base/$id/parcours');
+        return response.data;
+      },
+      () => _store.getParcours(id),
+    );
+  }
+
+  // GET /etudiants/{id}/decision
+  Future<String> getDecision(int id) {
+    return _withFallback(
+      () async {
+        final response = await _dio.get('$_base/$id/decision');
+        if (response.data is String) return response.data;
+        if (response.data is Map) {
+          return response.data['decision']?.toString() ??
+              response.data.values.first?.toString() ??
+              '';
+        }
+        return response.data.toString();
+      },
+      () => _store.getDecision(id),
+    );
+  }
+}
