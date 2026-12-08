@@ -1,8 +1,11 @@
 # Project Mobile — ISGA
 
-Student portal built twice, once in Flutter and once in Ionic/Angular, sharing
-the same features: a weather section backed by WeatherAPI, a students section
-backed by a REST gateway, a media player and a profile page.
+Coursework for ISGA: a student portal built twice, once in Flutter and once in
+Ionic/Angular, plus a Java SOAP client for the student web service.
+
+The two mobile applications share the same features: a weather section backed
+by WeatherAPI, a students section backed by a REST gateway, a media player and
+a profile page.
 
 Author: Rida Louchachha
 
@@ -10,9 +13,14 @@ Author: Rida Louchachha
 
 | Branch | Contents |
 | --- | --- |
-| `main` | Both applications, side by side |
+| `main` | All three projects, side by side |
 | `flutter` | The Flutter application only, at the branch root |
 | `ionic` | The Ionic / Angular application only, at the branch root |
+| `soap` | The Java SOAP client only, at the branch root |
+
+The three single-project branches were produced with `git subtree split`, so
+each one has the project at its root and can be cloned on its own. They have
+independent histories and are not meant to be merged into `main`.
 
 ## Flutter application
 
@@ -33,6 +41,20 @@ npx ng serve
 ```
 
 Opens on http://localhost:4200.
+
+## Java SOAP client
+
+```bash
+cd democlientjavasoapdwm
+mvn clean package
+```
+
+A JAX-WS client for the student web service. The classes under
+`src/main/java/fr/example/clientgen` are generated from the service WSDL by the
+`jaxws-maven-plugin`, so they are regenerated on every build.
+
+Requires JDK 11 or later and Maven. The service it talks to must be running
+before the client can reach it.
 
 ## Configuration
 
