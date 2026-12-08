@@ -1,0 +1,6 @@
+# Maven build output
+/target/
+
+# Eclipse / IDE scratch
+.metadata/
+*.class
