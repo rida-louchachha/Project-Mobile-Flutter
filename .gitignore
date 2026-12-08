@@ -1,0 +1,9 @@
+# OS / editor noise
+.DS_Store
+Thumbs.db
+*.swp
+*~
+
+# Each app keeps its own .gitignore for build output:
+#   ISGA mobile flutter/.gitignore  -> build/, .dart_tool/, .idea/
+#   isga-mobile-ionic/.gitignore    -> node_modules/, www/, .angular/

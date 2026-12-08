@@ -1,0 +1,280 @@
+import { Component, OnInit, inject } from '@angular/core';
+import { CommonModule } from '@angular/common';
+import { FormsModule } from '@angular/forms';
+import { Router } from '@angular/router';
+import { IonContent, IonRefresher, IonRefresherContent, IonIcon, IonSpinner, AlertController } from '@ionic/angular/standalone';
+import { addIcons } from 'ionicons';
+import {
+  addOutline, searchOutline, closeOutline, alertCircleOutline,
+  refreshOutline, schoolOutline, searchCircleOutline, chevronForward, trashOutline,
+} from 'ionicons/icons';
+import { StudentService } from '../../services/student.service';
+import { NavigationStateService } from '../../services/navigation-state.service';
+import { Student } from '../../models/student.model';
+
+@Component({
+  selector: 'app-students-page',
+  standalone: true,
+  imports: [CommonModule, FormsModule, IonContent, IonRefresher, IonRefresherContent, IonIcon, IonSpinner],
+  template: `
+    <ion-content>
+      <ion-refresher slot="fixed" (ionRefresh)="doRefresh($event)">
+        <ion-refresher-content pullingIcon="lines" refreshingSpinner="crescent"></ion-refresher-content>
+      </ion-refresher>
+
+      <div class="students-content">
+        <div class="page-header">
+          <h2>Students</h2>
+          <button class="add-btn" (click)="openForm()">
+            <ion-icon name="add-outline"></ion-icon>
+            <span>Add</span>
+          </button>
+        </div>
+
+        <div class="search-wrap">
+          <ion-icon name="search-outline" class="search-icon"></ion-icon>
+          <input type="text" class="search-input"
+                 placeholder="Search by name, CNE, email..."
+                 [(ngModel)]="searchQuery"/>
+          @if (searchQuery) {
+            <button class="clear-btn" (click)="searchQuery = ''">
+              <ion-icon name="close-outline"></ion-icon>
+            </button>
+          }
+        </div>
+
+        @if (!loading && !error) {
+          <div class="count-label">
+            {{ filteredStudents.length }} student{{ filteredStudents.length !== 1 ? 's' : '' }}{{ searchQuery ? ' found' : '' }}
+          </div>
+        }
+
+        @if (loading) {
+          <div class="center-state">
+            <ion-spinner name="crescent" color="primary"></ion-spinner>
+          </div>
+        } @else if (error) {
+          <div class="center-state">
+            <ion-icon name="alert-circle-outline" class="state-icon"></ion-icon>
+            <h3>Unable to load students</h3>
+            <p class="state-text">{{ error }}</p>
+            <button class="retry-btn" (click)="loadStudents()">
+              <ion-icon name="refresh-outline"></ion-icon>
+              Retry
+            </button>
+          </div>
+        } @else if (students.length === 0) {
+          <div class="center-state">
+            <ion-icon name="school-outline" class="state-icon"></ion-icon>
+            <h3>No students yet</h3>
+            <p class="state-text">Tap + to add a student</p>
+          </div>
+        } @else if (filteredStudents.length === 0) {
+          <div class="center-state">
+            <ion-icon name="search-circle-outline" class="state-icon"></ion-icon>
+            <h3>No results</h3>
+            <p class="state-text">Try a different search term</p>
+          </div>
+        } @else {
+          <div class="student-list">
+            @for (student of filteredStudents; track student.id) {
+              <div class="student-card" (click)="openDetail(student)">
+                <div class="avatar" [style.background]="'linear-gradient(135deg, #00B4D8, #0077B6)'">
+                  {{ getInitials(student) }}
+                </div>
+                <div class="info">
+                  <div class="name">{{ student.prenom }} {{ student.nom }}</div>
+                  <div class="email-text">{{ student.email }}</div>
+                </div>
+                <div class="status-badge" [style.background]="statusColor(student.statut) + '26'"
+                     [style.color]="statusColor(student.statut)">
+                  {{ student.statut }}
+                </div>
+                <ion-icon name="chevron-forward" class="chevron"></ion-icon>
+                <button class="delete-btn" (click)="confirmDelete($event, student)" title="Delete">
+                  <ion-icon name="trash-outline"></ion-icon>
+                </button>
+              </div>
+            }
+          </div>
+        }
+      </div>
+    </ion-content>
+  `,
+  styles: [`
+    :host { display: flex; flex-direction: column; height: 100%; }
+    .students-content { padding-top: env(safe-area-inset-top, 8px); }
+    .page-header {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 8px 20px;
+      h2 { font-size: 28px; font-weight: 600; color: var(--app-white); margin: 0; }
+    }
+    .add-btn {
+      display: flex; align-items: center; gap: 4px; padding: 8px 14px;
+      border-radius: 12px; border: none; cursor: pointer;
+      background: linear-gradient(135deg, var(--app-primary-cyan), var(--app-primary-blue));
+      ion-icon { font-size: 18px; color: var(--app-white); }
+      span { font-size: 13px; font-weight: 600; color: var(--app-white); }
+    }
+
+    .search-wrap {
+      position: relative; margin: 0 20px;
+      .search-icon { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); font-size: 20px; color: var(--app-white-30); }
+      .search-input {
+        width: 100%; padding: 12px 40px 12px 40px; border-radius: 14px; border: 1px solid transparent;
+        background: rgba(28, 32, 56, 0.6); color: var(--app-white); font-size: 14px; outline: none;
+        &::placeholder { color: var(--app-white-30); }
+        &:focus { border-color: var(--app-primary-cyan); }
+      }
+      .clear-btn {
+        position: absolute; right: 12px; top: 50%; transform: translateY(-50%);
+        background: none; border: none; cursor: pointer;
+        ion-icon { font-size: 18px; color: var(--app-white-50); }
+      }
+    }
+
+    .count-label { padding: 12px 24px 4px; font-size: 13px; color: var(--app-white-50); }
+
+    .center-state {
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      padding: 80px 32px; text-align: center;
+      .state-icon { font-size: 56px; color: var(--app-white-30); }
+      h3 { font-size: 20px; font-weight: 600; color: var(--app-white); margin: 16px 0 8px; }
+      .state-text { font-size: 12px; color: var(--app-white-50); }
+    }
+    .retry-btn {
+      margin-top: 20px; padding: 10px 24px; border-radius: 8px; border: none;
+      background: var(--app-primary-cyan); color: var(--app-background);
+      font-size: 14px; font-weight: 600; display: flex; align-items: center; gap: 6px; cursor: pointer;
+    }
+
+    .student-list { padding: 0 20px; }
+    .student-card {
+      display: flex; align-items: center; padding: 16px; margin: 4px 0;
+      background: rgba(28, 32, 56, 0.5); border-radius: 16px;
+      border: 1px solid rgba(255, 255, 255, 0.05); cursor: pointer;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .avatar {
+      width: 46px; height: 46px; border-radius: 14px; flex-shrink: 0;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 16px; font-weight: 700; color: var(--app-white);
+    }
+    .info { flex: 1; margin-left: 14px; overflow: hidden; }
+    .name { font-size: 15px; font-weight: 600; color: var(--app-white); }
+    .email-text { font-size: 12px; color: var(--app-white-50); margin-top: 3px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .status-badge {
+      padding: 4px 10px; border-radius: 8px; font-size: 10px;
+      font-weight: 600; margin-left: 8px; flex-shrink: 0;
+    }
+    .chevron { font-size: 18px; color: var(--app-white-30); margin-left: 6px; }
+    .delete-btn {
+      background: none; border: none; cursor: pointer; margin-left: 4px; padding: 6px;
+      -webkit-tap-highlight-color: transparent;
+      ion-icon { font-size: 18px; color: rgba(239, 83, 80, 0.6); }
+    }
+  `],
+})
+export class StudentsPage implements OnInit {
+  private studentService = inject(StudentService);
+  private navState = inject(NavigationStateService);
+  private router = inject(Router);
+  private alertCtrl = inject(AlertController);
+
+  students: Student[] = [];
+  loading = true;
+  error = '';
+  searchQuery = '';
+
+  constructor() {
+    addIcons({
+      addOutline, searchOutline, closeOutline, alertCircleOutline,
+      refreshOutline, schoolOutline, searchCircleOutline, chevronForward, trashOutline,
+    });
+  }
+
+  ngOnInit() { this.loadStudents(); }
+
+  get filteredStudents(): Student[] {
+    if (!this.searchQuery) return this.students;
+    const q = this.searchQuery.toLowerCase();
+    return this.students.filter(s =>
+      s.nom.toLowerCase().includes(q) ||
+      s.prenom.toLowerCase().includes(q) ||
+      s.cne.toLowerCase().includes(q) ||
+      s.email.toLowerCase().includes(q)
+    );
+  }
+
+  loadStudents() {
+    this.loading = true;
+    this.error = '';
+    this.studentService.getAll().subscribe({
+      next: list => {
+        this.students = list.sort((a, b) => (b.id ?? 0) - (a.id ?? 0));
+        this.loading = false;
+      },
+      error: err => {
+        this.error = err.message || 'Unknown error';
+        this.loading = false;
+      },
+    });
+  }
+
+  doRefresh(event: any) {
+    this.studentService.getAll().subscribe({
+      next: list => {
+        this.students = list.sort((a, b) => (b.id ?? 0) - (a.id ?? 0));
+        event.target.complete();
+      },
+      error: () => event.target.complete(),
+    });
+  }
+
+  getInitials(s: Student): string {
+    return ((s.prenom?.[0] ?? '') + (s.nom?.[0] ?? '')).toUpperCase();
+  }
+
+  statusColor(statut: string): string {
+    switch (statut.toUpperCase()) {
+      case 'INSCRIT': return '#4CAF50';
+      case 'DIPLOME': return '#00D4FF';
+      case 'EXCLU': return '#EF5350';
+      default: return 'rgba(255,255,255,0.5)';
+    }
+  }
+
+  openDetail(student: Student) {
+    if (student.id == null) return;
+    this.navState.studentData = student;
+    this.router.navigate(['/student-detail', student.id]);
+  }
+
+  openForm(student?: Student) {
+    this.navState.studentFormData = student ?? null;
+    this.router.navigate(['/student-form']);
+  }
+
+  async confirmDelete(event: Event, student: Student) {
+    event.stopPropagation();
+    const alert = await this.alertCtrl.create({
+      header: 'Delete Student',
+      message: `Remove ${student.prenom} ${student.nom}?`,
+      buttons: [
+        { text: 'Cancel', role: 'cancel' },
+        {
+          text: 'Delete',
+          cssClass: 'danger-btn',
+          handler: () => {
+            if (student.id != null) {
+              this.studentService.delete(student.id).subscribe({
+                next: () => this.loadStudents(),
+              });
+            }
+          },
+        },
+      ],
+    });
+    await alert.present();
+  }
+}
