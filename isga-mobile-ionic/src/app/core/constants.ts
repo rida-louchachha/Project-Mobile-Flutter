@@ -9,4 +9,5 @@ export const ApiConstants = {
   etudiantsEndpoint: '/etudiants',
   matieresEndpoint: '/matieres',
   statsEndpoint: '/stats',
+  subjectStatsEndpoint: '/stats/matieres',
 };

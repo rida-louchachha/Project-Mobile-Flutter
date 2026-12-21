@@ -107,6 +107,25 @@ export function classStatsFromJson(json: any): ClassStats {
   };
 }
 
+/** The class average for one subject, from /api/stats/matieres. */
+export interface SubjectStat {
+  code: string;
+  designation: string;
+  volumeHoraire: number;
+  nombreNotes: number;
+  moyenne: number;
+}
+
+export function subjectStatFromJson(json: any): SubjectStat {
+  return {
+    code: json?.code ?? '',
+    designation: json?.designation ?? '',
+    volumeHoraire: Number(json?.volumeHoraire ?? 0),
+    nombreNotes: Number(json?.nombreNotes ?? 0),
+    moyenne: Number(json?.moyenne ?? 0),
+  };
+}
+
 /** The mention that goes with an average, on the usual /20 scale. */
 export function mentionFor(moyenne: number): string {
   if (moyenne >= 16) return 'Tres bien';

@@ -15,6 +15,7 @@ class ApiConstants {
   static const String etudiantsEndpoint = '/etudiants';
   static const String matieresEndpoint = '/matieres';
   static const String statsEndpoint = '/stats';
+  static const String subjectStatsEndpoint = '/stats/matieres';
 
   /// Resolve the right host for the current runtime.
   /// - Web / iOS simulator: localhost works because it runs on the host.

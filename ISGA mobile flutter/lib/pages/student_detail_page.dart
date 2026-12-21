@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../core/theme.dart';
 import '../models/student_model.dart';
 import '../providers/student_provider.dart';
+import '../widgets/subject_comparison_card.dart';
 import 'student_form_page.dart';
 
 class StudentDetailPage extends ConsumerWidget {
@@ -142,6 +143,22 @@ class StudentDetailPage extends ConsumerWidget {
             ),
           ),
 
+
+          // How this student's marks sit against the class. Shown only once
+          // both the marks and the class figures have arrived; neither is
+          // worth drawing on its own.
+          SliverToBoxAdapter(
+            child: notesAsync.maybeWhen(
+              data: (notes) => ref.watch(subjectStatsProvider).maybeWhen(
+                data: (subjects) => SubjectComparisonCard(
+                  notes: notes,
+                  subjects: subjects,
+                ),
+                orElse: () => const SizedBox.shrink(),
+              ),
+              orElse: () => const SizedBox.shrink(),
+            ),
+          ),
 
           // Notes
           SliverToBoxAdapter(

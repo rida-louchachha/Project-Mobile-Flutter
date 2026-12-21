@@ -1,5 +1,6 @@
 import '../models/student_model.dart';
 import '../widgets/class_overview_card.dart' show ClassStats;
+import '../widgets/subject_comparison_card.dart' show SubjectStat;
 
 /// A small in-memory copy of the `db_isi_fta` data, used only when the REST
 /// service cannot be reached.
@@ -159,6 +160,29 @@ class OfflineStudentStore {
       admis: passed,
       ajournes: all.length - passed,
     );
+  }
+
+  /// The class average per subject, over the seeded rows.
+  List<SubjectStat> getSubjectStats() {
+    _seed();
+    final all = _notes.values.expand((n) => n).toList();
+    return _matieres.map((m) {
+      final marks = all.where((n) => n.code == m.code).toList();
+      final average = marks.isEmpty
+          ? 0.0
+          : (marks.map((n) => n.note).reduce((a, b) => a + b) /
+                    marks.length *
+                    100)
+                    .roundToDouble() /
+                100;
+      return SubjectStat(
+        code: m.code,
+        designation: m.designation,
+        volumeHoraire: m.volumeHoraire,
+        nombreNotes: marks.length,
+        moyenne: average,
+      );
+    }).toList();
   }
 
   // ---------------------------------------------------------------------

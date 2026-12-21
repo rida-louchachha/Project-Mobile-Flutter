@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../models/student_model.dart';
 import '../widgets/class_overview_card.dart' show ClassStats;
+import '../widgets/subject_comparison_card.dart' show SubjectStat;
 import '../services/student_service.dart';
 import 'weather_provider.dart';
 
@@ -66,6 +67,12 @@ final classStatsProvider = FutureProvider<ClassStats>((ref) {
   // updates the summary rather than leaving a stale count on screen.
   ref.watch(studentsProvider);
   return ref.read(studentServiceProvider).getStats();
+});
+
+/// The class average per subject, used by the detail screen to put one
+/// student's marks in context.
+final subjectStatsProvider = FutureProvider<List<SubjectStat>>((ref) {
+  return ref.read(studentServiceProvider).getSubjectStats();
 });
 
 /// Every subject the school offers, shared by the detail screen.

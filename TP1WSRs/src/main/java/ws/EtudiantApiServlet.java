@@ -45,6 +45,7 @@ import dao.Student;
  *   GET    /api/etudiants/{id}/moyenne mean of the marks
  *   GET    /api/matieres               every subject
  *   GET    /api/stats                  figures for the class overview
+ *   GET    /api/stats/matieres         class average per subject
  * </pre>
  */
 @WebServlet(urlPatterns = { "/api/*" })
@@ -111,6 +112,12 @@ public class EtudiantApiServlet extends HttpServlet {
 
             if (parts.length == 1 && parts[0].equals("stats")) {
                 out.print(statsToJson());
+                return;
+            }
+
+            if (parts.length == 2 && parts[0].equals("stats")
+                    && parts[1].equals("matieres")) {
+                out.print(subjectStatsToJson());
                 return;
             }
 
@@ -311,6 +318,51 @@ public class EtudiantApiServlet extends HttpServlet {
         sb.append("\"admis\":").append(passed).append(',');
         sb.append("\"ajournes\":").append(marks - passed);
         return sb.append('}').toString();
+    }
+
+    /**
+     * The class average for each subject, with how many marks it rests on.
+     *
+     * A LEFT JOIN rather than an inner one, so a subject nobody has been
+     * graded in still appears, with a count of zero, instead of silently
+     * vanishing from the comparison.
+     */
+    private String subjectStatsToJson() {
+        StringBuilder sb = new StringBuilder("[");
+        String sql = "SELECT m.CODE_MATIERE, m.DESG_MATIERE, m.VH_MATIERE,"
+                   + " COUNT(n.NOTES) AS nb, AVG(n.NOTES) AS moyenne"
+                   + " FROM MATIERE m"
+                   + " LEFT JOIN NOTES n ON n.CODE_MATIERE = m.CODE_MATIERE"
+                   + " GROUP BY m.CODE_MATIERE, m.DESG_MATIERE, m.VH_MATIERE"
+                   + " ORDER BY m.CODE_MATIERE";
+        try {
+            Class.forName(DB_DRIVER);
+            try (Connection con =
+                         DriverManager.getConnection(DB_URL, DB_USER, DB_PASS);
+                 PreparedStatement ps = con.prepareStatement(sql);
+                 ResultSet rs = ps.executeQuery()) {
+                boolean first = true;
+                while (rs.next()) {
+                    if (!first) sb.append(',');
+                    first = false;
+                    sb.append('{');
+                    sb.append("\"code\":")
+                      .append(quote(rs.getString("CODE_MATIERE"))).append(',');
+                    sb.append("\"designation\":")
+                      .append(quote(rs.getString("DESG_MATIERE"))).append(',');
+                    sb.append("\"volumeHoraire\":")
+                      .append(rs.getDouble("VH_MATIERE")).append(',');
+                    sb.append("\"nombreNotes\":")
+                      .append(rs.getInt("nb")).append(',');
+                    sb.append("\"moyenne\":")
+                      .append(round2(rs.getDouble("moyenne")));
+                    sb.append('}');
+                }
+            }
+        } catch (Exception e) {
+            return "[]";
+        }
+        return sb.append(']').toString();
     }
 
     private String matieresToJson(List<Matiere> matieres) {

@@ -6,17 +6,19 @@ import { addIcons } from 'ionicons';
 import { arrowBackOutline, createOutline, barChartOutline, documentTextOutline } from 'ionicons/icons';
 import { StudentService } from '../../services/student.service';
 import { NavigationStateService } from '../../services/navigation-state.service';
+import { SubjectComparisonComponent } from '../../components/subject-comparison/subject-comparison.component';
 import {
   Student,
   StudentNote,
   noteLabel,
   mentionFor,
+  SubjectStat,
 } from '../../models/student.model';
 
 @Component({
   selector: 'app-student-detail-page',
   standalone: true,
-  imports: [CommonModule, IonContent, IonIcon, IonSpinner],
+  imports: [CommonModule, IonContent, IonIcon, IonSpinner, SubjectComparisonComponent],
   template: `
     <ion-content>
       @if (student) {
@@ -66,6 +68,14 @@ import {
             }
           </div>
 
+
+          <!-- How this student's marks sit against the class -->
+          @if (!notesLoading && !notesError && notes.length && subjects.length) {
+            <app-subject-comparison
+              [notes]="notes"
+              [subjects]="subjects">
+            </app-subject-comparison>
+          }
 
           <!-- Notes header -->
           <div class="notes-header">
@@ -190,6 +200,9 @@ export class StudentDetailPage implements OnInit {
 
   mention = '';
 
+  /** Class averages per subject, for the comparison bars. */
+  subjects: SubjectStat[] = [];
+
   constructor() {
     addIcons({ arrowBackOutline, createOutline, barChartOutline, documentTextOutline });
   }
@@ -210,6 +223,11 @@ export class StudentDetailPage implements OnInit {
     this.studentService.getNotes(id).subscribe({
       next: n => { this.notes = n; this.notesLoading = false; },
       error: () => { this.notesError = true; this.notesLoading = false; },
+    });
+
+    this.studentService.getSubjectStats().subscribe({
+      next: s => (this.subjects = s),
+      error: () => (this.subjects = []),
     });
 
     this.studentService.getMoyenne(id).subscribe({
