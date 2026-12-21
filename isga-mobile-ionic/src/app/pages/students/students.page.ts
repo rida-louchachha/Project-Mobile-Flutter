@@ -6,7 +6,8 @@ import { IonContent, IonRefresher, IonRefresherContent, IonIcon, IonSpinner, Ale
 import { addIcons } from 'ionicons';
 import {
   addOutline, searchOutline, closeOutline, alertCircleOutline,
-  refreshOutline, schoolOutline, searchCircleOutline, chevronForward, trashOutline,
+  refreshOutline, schoolOutline, searchCircleOutline, trashOutline,
+  locationOutline, callOutline,
 } from 'ionicons/icons';
 import { StudentService } from '../../services/student.service';
 import { ClassOverviewComponent } from '../../components/class-overview/class-overview.component';
@@ -83,26 +84,33 @@ import { Student, ClassStats } from '../../models/student.model';
           <div class="student-list">
             @for (student of filteredStudents; track student.id) {
               <div class="student-card" (click)="openDetail(student)">
-                <div class="avatar" [style.background]="'linear-gradient(135deg, var(--app-primary), var(--app-primary-deep))'">
-                  {{ getInitials(student) }}
+                <div class="card-head">
+                  <div class="avatar">{{ getInitials(student) }}</div>
+                  <div class="head-text">
+                    <div class="name">{{ student.prenom }} {{ student.nom }}</div>
+                    <div class="student-id">Etudiant #{{ student.id }}</div>
+                  </div>
+                  <button class="delete-btn" (click)="confirmDelete($event, student)" title="Delete">
+                    <ion-icon name="trash-outline"></ion-icon>
+                  </button>
                 </div>
-                <div class="info">
-                  <div class="name">{{ student.prenom }} {{ student.nom }}</div>
-                  <div class="email-text">
+
+                <div class="detail-rows">
+                  <div class="detail-row">
                     <ion-icon name="location-outline"></ion-icon>
-                    {{ student.adresse || 'Adresse non renseignee' }}
+                    <span class="detail-label">Adresse</span>
+                    <span class="detail-value">
+                      {{ student.adresse || 'Non renseignee' }}
+                    </span>
+                  </div>
+                  <div class="detail-row">
+                    <ion-icon name="call-outline"></ion-icon>
+                    <span class="detail-label">Telephone</span>
+                    <span class="detail-value">
+                      {{ student.telephone || 'Non renseigne' }}
+                    </span>
                   </div>
                 </div>
-                @if (student.telephone) {
-                  <div class="phone-badge">
-                    <ion-icon name="call-outline"></ion-icon>
-                    {{ student.telephone }}
-                  </div>
-                }
-                <ion-icon name="chevron-forward" class="chevron"></ion-icon>
-                <button class="delete-btn" (click)="confirmDelete($event, student)" title="Delete">
-                  <ion-icon name="trash-outline"></ion-icon>
-                </button>
               </div>
             }
           </div>
@@ -158,29 +166,55 @@ import { Student, ClassStats } from '../../models/student.model';
     }
 
     .student-list { padding: 0 20px; }
+    /* Stacked card: the Flutter list puts a student on one row, so this one
+       is laid out as a small record instead, with the details labelled. */
     .student-card {
-      display: flex; align-items: center; padding: 16px; margin: 4px 0;
-      background: rgba(28, 32, 56, 0.5); border-radius: 16px;
+      position: relative; padding: 14px 16px 12px 18px; margin: 8px 0;
+      background: rgba(36, 28, 64, 0.55); border-radius: 14px;
       border: 1px solid rgba(255, 255, 255, 0.05); cursor: pointer;
+      overflow: hidden;
       -webkit-tap-highlight-color: transparent;
     }
+    .student-card::before {
+      content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 3px;
+      background: linear-gradient(var(--app-primary), var(--app-primary-deep));
+    }
+    .student-card:active { background: rgba(36, 28, 64, 0.8); }
+
+    .card-head { display: flex; align-items: center; gap: 12px; }
+    .head-text { flex: 1; min-width: 0; }
+    .student-id {
+      font-size: 11px; color: var(--app-white-30); margin-top: 2px;
+      letter-spacing: 0.4px;
+    }
+
+    .detail-rows {
+      margin-top: 12px; padding-top: 10px;
+      border-top: 1px solid rgba(255, 255, 255, 0.06);
+      display: flex; flex-direction: column; gap: 7px;
+    }
+    .detail-row { display: flex; align-items: center; gap: 8px; min-width: 0; }
+    .detail-row ion-icon {
+      font-size: 14px; color: var(--app-primary); flex: none;
+    }
+    .detail-label {
+      font-size: 11px; color: var(--app-white-50);
+      width: 68px; flex: none; text-transform: uppercase; letter-spacing: 0.5px;
+    }
+    .detail-value {
+      font-size: 13px; color: var(--app-white); flex: 1; min-width: 0;
+      overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+    }
     .avatar {
-      width: 46px; height: 46px; border-radius: 14px; flex-shrink: 0;
+      width: 44px; height: 44px; border-radius: 50%; flex-shrink: 0;
+      background: linear-gradient(135deg, var(--app-primary), var(--app-primary-deep));
       display: flex; align-items: center; justify-content: center;
-      font-size: 16px; font-weight: 700; color: var(--app-white);
+      font-size: 15px; font-weight: 700; color: var(--app-white);
     }
-    .info { flex: 1; margin-left: 14px; overflow: hidden; }
-    .name { font-size: 15px; font-weight: 600; color: var(--app-white); }
-    .email-text { font-size: 12px; color: var(--app-white-50); margin-top: 3px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; display: flex; align-items: center; gap: 4px; }
-    .email-text ion-icon { font-size: 12px; color: var(--app-white-30, rgba(255,255,255,0.3)); }
-    .phone-badge { display: flex; align-items: center; gap: 4px; padding: 4px 10px; border-radius: 8px; font-size: 10px; font-weight: 600; white-space: nowrap;
-      background: rgba(168, 85, 247, 0.12); color: var(--app-primary); }
-    .phone-badge ion-icon { font-size: 11px; }
-    .status-badge {
-      padding: 4px 10px; border-radius: 8px; font-size: 10px;
-      font-weight: 600; margin-left: 8px; flex-shrink: 0;
+    .name {
+      font-size: 15px; font-weight: 600; color: var(--app-white);
+      overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
     }
-    .chevron { font-size: 18px; color: var(--app-white-30); margin-left: 6px; }
     .delete-btn {
       background: none; border: none; cursor: pointer; margin-left: 4px; padding: 6px;
       -webkit-tap-highlight-color: transparent;
@@ -202,7 +236,8 @@ export class StudentsPage implements OnInit {
   constructor() {
     addIcons({
       addOutline, searchOutline, closeOutline, alertCircleOutline,
-      refreshOutline, schoolOutline, searchCircleOutline, chevronForward, trashOutline,
+      refreshOutline, schoolOutline, searchCircleOutline, trashOutline,
+      locationOutline, callOutline,
     });
   }
 
