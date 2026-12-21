@@ -18,7 +18,7 @@ import { StudentNote, SubjectStat, noteLabel } from '../../models/student.model'
   standalone: true,
   imports: [CommonModule],
   template: `
-    @if (notes?.length) {
+    @if (notes.length) {
       <div class="card">
         <div class="card-head">
           <span class="head-icon"></span>
