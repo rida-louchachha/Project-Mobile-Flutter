@@ -55,17 +55,11 @@ final studentNotesProvider =
   return ref.read(studentServiceProvider).getNotes(id);
 });
 
-final studentMoyenneProvider =
-    FutureProvider.family<double, int>((ref, id) {
+final studentMoyenneProvider = FutureProvider.family<double, int>((ref, id) {
   return ref.read(studentServiceProvider).getMoyenne(id);
 });
 
-final studentParcoursProvider =
-    FutureProvider.family<dynamic, int>((ref, id) {
-  return ref.read(studentServiceProvider).getParcours(id);
-});
-
-final studentDecisionProvider =
-    FutureProvider.family<String, int>((ref, id) {
-  return ref.read(studentServiceProvider).getDecision(id);
+/// Every subject the school offers, shared by the detail screen.
+final matieresProvider = FutureProvider<List<Matiere>>((ref) {
+  return ref.read(studentServiceProvider).getMatieres();
 });

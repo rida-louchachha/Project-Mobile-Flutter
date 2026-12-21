@@ -1,181 +1,102 @@
 import '../models/student_model.dart';
 
-/// In-memory stand-in for the gestion-etudiants microservice.
+/// A small in-memory copy of the `db_isi_fta` data, used only when the REST
+/// service cannot be reached.
 ///
-/// Seeded from the Bruno collection at
-/// `ISGA Bruno MicroService/gestion-etudiants`, so the data shown here is the
-/// same vocabulary the real API serves: the same filieres (GI, GM), classes
-/// (GI1, GM1), matieres (ALGO, JAVA) and the two etudiants its requests send.
-///
-/// It only takes over when the API cannot be reached, so the Students screens
-/// stay usable — list, search, add, edit, delete, notes, moyenne and decision
-/// all behave as they would against the real gateway. As soon as the backend
-/// answers on port 8080 again, every call goes back to it and this store is
-/// bypassed entirely.
+/// It mirrors the rows the service returns so the Students screens keep the
+/// same shape offline as online — list, search, add, edit, delete, marks and
+/// average all behave the same way. The screens label this data plainly, so
+/// nothing here can be mistaken for a live reading. As soon as the service
+/// answers again, every call goes back to it and this store is bypassed.
 class OfflineStudentStore {
   OfflineStudentStore._();
 
   static final OfflineStudentStore instance = OfflineStudentStore._();
 
-  bool _seeded = false;
-
   final List<Student> _students = [];
   final Map<int, List<StudentNote>> _notes = {};
-
+  bool _seeded = false;
   int _nextId = 1;
 
-  // --- Reference data, straight from the Bruno collection -------------------
-
-  /// `01 - Filieres`: code -> libelle.
-  static const Map<String, String> filieres = {
-    'GI': 'Génie Informatique',
-    'GM': 'Génie Mécanique',
-  };
-
-  /// `03 - Matieres`: code -> (libelle, coefficient).
-  static const Map<String, ({String libelle, int coefficient})> matieres = {
-    'ALGO': (libelle: 'Algorithmique', coefficient: 4),
-    'JAVA': (libelle: 'Programmation Java avancée', coefficient: 4),
-    'BD': (libelle: 'Bases de données', coefficient: 3),
-    'WEB': (libelle: 'Développement Web', coefficient: 3),
-    'MATH': (libelle: 'Mathématiques appliquées', coefficient: 2),
-  };
-
-  /// `05 - Inscriptions`.
-  static const String anneeUniversitaire = '2025-2026';
+  /// The two subjects the `matiere` table holds.
+  static final List<Matiere> _matieres = [
+    Matiere(
+      code: 'JEE',
+      designation: 'Java Entreprise Edition',
+      volumeHoraire: 40,
+    ),
+    Matiere(
+      code: 'SOA',
+      designation: 'Architecture Orientee Services',
+      volumeHoraire: 30,
+    ),
+  ];
 
   void _seed() {
     if (_seeded) return;
     _seeded = true;
 
-    // The two etudiants the Bruno requests actually send, kept verbatim.
     _add(
       Student(
-        cne: 'CNE001',
-        nom: 'MENGAD',
-        prenom: 'Ayoub',
-        email: 'ayoub.mengad@gmail.com',
-        dateNaissance: '1990-06-16',
-        statut: 'INSCRIT',
-      ),
-      const [
-        ('ALGO', 15.0),
-        ('JAVA', 18.5),
-        ('BD', 13.0),
-        ('WEB', 16.0),
-      ],
-    );
-    _add(
-      Student(
-        cne: 'CNE9999999',
-        nom: 'Test bien',
-        prenom: 'Bruno',
-        email: 'bruno@test.com',
-        dateNaissance: '2003-04-15',
-        statut: 'INSCRIT',
-      ),
-      const [
-        ('ALGO', 12.5),
-        ('JAVA', 11.0),
-        ('MATH', 14.0),
-      ],
-    );
-
-    // A few more rows in the same shape, so the list, search and the CRUD
-    // screens have something to work with during a demo.
-    _add(
-      Student(
-        cne: 'CNE002',
-        nom: 'LOUCHACHHA',
-        prenom: 'Rida',
-        email: 'rida.louchachha@isga.ma',
-        dateNaissance: '2003-01-12',
-        statut: 'INSCRIT',
-      ),
-      const [
-        ('ALGO', 17.0),
-        ('JAVA', 18.0),
-        ('BD', 15.5),
-        ('WEB', 16.5),
-        ('MATH', 14.5),
-      ],
-    );
-    _add(
-      Student(
-        cne: 'CNE003',
-        nom: 'BENNANI',
-        prenom: 'Salma',
-        email: 'salma.bennani@isga.ma',
-        dateNaissance: '2002-11-03',
-        statut: 'INSCRIT',
-      ),
-      const [
-        ('ALGO', 16.0),
-        ('JAVA', 14.0),
-        ('BD', 17.5),
-      ],
-    );
-    _add(
-      Student(
-        cne: 'CNE004',
-        nom: 'EL AMRANI',
+        nom: 'Alami',
         prenom: 'Youssef',
-        email: 'youssef.elamrani@isga.ma',
-        dateNaissance: '2003-07-21',
-        statut: 'SUSPENDU',
+        adresse: 'Casablanca',
+        telephone: '0661000001',
       ),
-      const [
-        ('ALGO', 9.5),
-        ('JAVA', 8.0),
-        ('MATH', 11.0),
-      ],
+      const [('JEE', 12.0), ('SOA', 15.0)],
     );
     _add(
       Student(
-        cne: 'CNE005',
-        nom: 'TAZI',
-        prenom: 'Imane',
-        email: 'imane.tazi@isga.ma',
-        dateNaissance: '2004-02-28',
-        statut: 'INSCRIT',
+        nom: 'Bennani',
+        prenom: 'Salma',
+        adresse: 'Rabat',
+        telephone: '0661000002',
       ),
-      const [
-        ('WEB', 19.0),
-        ('BD', 18.0),
-        ('ALGO', 17.5),
-      ],
+      const [('SOA', 17.0)],
     );
     _add(
       Student(
-        cne: 'CNE006',
-        nom: 'OUALI',
-        prenom: 'Mehdi',
-        email: 'mehdi.ouali@isga.ma',
-        dateNaissance: '2002-05-09',
-        statut: 'DIPLOME',
+        nom: 'Nouveau',
+        prenom: 'Marouane',
+        adresse: 'Nouvelle Adresse 2026',
+        telephone: '0699999999',
       ),
-      const [
-        ('ALGO', 13.5),
-        ('JAVA', 15.0),
-        ('WEB', 12.0),
-        ('MATH', 13.0),
-      ],
+      const [],
+    );
+    _add(
+      Student(
+        nom: 'Louchachha',
+        prenom: 'Reda',
+        adresse: 'Rabat',
+        telephone: '0611885192',
+      ),
+      const [('JEE', 16.0), ('SOA', 14.0)],
     );
   }
 
   void _add(Student student, List<(String, double)> notes) {
     final id = _nextId++;
     _students.add(student.copyWith(id: id));
-    _notes[id] = notes
-        .map((n) => StudentNote(
-              matiere: matieres[n.$1]?.libelle ?? n.$1,
-              note: n.$2,
-            ))
-        .toList();
+    _notes[id] = notes.map((n) {
+      final matiere = _matieres.firstWhere(
+        (m) => m.code == n.$1,
+        orElse: () =>
+            Matiere(code: n.$1, designation: n.$1, volumeHoraire: 0),
+      );
+      return StudentNote(
+        code: matiere.code,
+        designation: matiere.designation,
+        volumeHoraire: matiere.volumeHoraire,
+        note: n.$2,
+      );
+    }).toList();
   }
 
-  // --- The same operations the REST API exposes -----------------------------
+  // ---------------------------------------------------------------------
+  // Reads
+  // ---------------------------------------------------------------------
 
+  /// A mutable copy: callers sort the result.
   List<Student> getAll() {
     _seed();
     return List<Student>.of(_students);
@@ -185,9 +106,42 @@ class OfflineStudentStore {
     _seed();
     return _students.firstWhere(
       (s) => s.id == id,
-      orElse: () => throw StateError('No etudiant with id $id'),
+      orElse: () =>
+          Student(nom: 'Inconnu', prenom: '', adresse: '', telephone: ''),
     );
   }
+
+  List<StudentNote> getNotes(int id) {
+    _seed();
+    return List<StudentNote>.of(_notes[id] ?? const []);
+  }
+
+  List<Matiere> getMatieres() {
+    _seed();
+    return List<Matiere>.of(_matieres);
+  }
+
+  /// Average weighted by each subject's teaching hours, the way the service
+  /// computes it, rounded to two decimals.
+  double getMoyenne(int id) {
+    _seed();
+    final notes = _notes[id] ?? const <StudentNote>[];
+    if (notes.isEmpty) return 0;
+
+    var weighted = 0.0;
+    var hours = 0.0;
+    for (final n in notes) {
+      final h = n.volumeHoraire > 0 ? n.volumeHoraire : 1.0;
+      weighted += n.note * h;
+      hours += h;
+    }
+    if (hours == 0) return 0;
+    return (weighted / hours * 100).roundToDouble() / 100;
+  }
+
+  // ---------------------------------------------------------------------
+  // Writes
+  // ---------------------------------------------------------------------
 
   void create(Student student) {
     _seed();
@@ -199,71 +153,12 @@ class OfflineStudentStore {
   void update(int id, Student student) {
     _seed();
     final index = _students.indexWhere((s) => s.id == id);
-    if (index == -1) return;
-    _students[index] = student.copyWith(id: id);
+    if (index != -1) _students[index] = student.copyWith(id: id);
   }
 
   void delete(int id) {
     _seed();
     _students.removeWhere((s) => s.id == id);
     _notes.remove(id);
-  }
-
-  List<StudentNote> getNotes(int id) {
-    _seed();
-    return List<StudentNote>.of(_notes[id] ?? const []);
-  }
-
-  /// Coefficient-weighted average, the way the microservice computes it.
-  double getMoyenne(int id) {
-    final notes = getNotes(id);
-    if (notes.isEmpty) return 0;
-
-    double total = 0;
-    int weight = 0;
-    for (final n in notes) {
-      final coefficient = matieres.values
-              .firstWhere(
-                (m) => m.libelle == n.matiere,
-                orElse: () => (libelle: n.matiere, coefficient: 1),
-              )
-              .coefficient;
-      total += n.note * coefficient;
-      weight += coefficient;
-    }
-    if (weight == 0) return 0;
-    return double.parse((total / weight).toStringAsFixed(2));
-  }
-
-  String getDecision(int id) {
-    final moyenne = getMoyenne(id);
-    if (moyenne == 0) return 'NON EVALUE';
-    if (moyenne >= 16) return 'ADMIS - MENTION TRES BIEN';
-    if (moyenne >= 14) return 'ADMIS - MENTION BIEN';
-    if (moyenne >= 12) return 'ADMIS - MENTION ASSEZ BIEN';
-    if (moyenne >= 10) return 'ADMIS';
-    return 'AJOURNE';
-  }
-
-  Map<String, dynamic> getParcours(int id) {
-    _seed();
-    final student = _students.firstWhere(
-      (s) => s.id == id,
-      orElse: () => throw StateError('No etudiant with id $id'),
-    );
-    final notes = getNotes(id);
-
-    return {
-      'etudiant': '${student.prenom} ${student.nom}',
-      'cne': student.cne,
-      'filiere': filieres['GI'],
-      'classe': 'GI1',
-      'anneeUniversitaire': anneeUniversitaire,
-      'dateInscription': '2025-09-01',
-      'statut': student.statut,
-      'nombreMatieres': notes.length,
-      'moyenne': getMoyenne(id),
-      'decision': getDecision(id),
-    };
   }
 }

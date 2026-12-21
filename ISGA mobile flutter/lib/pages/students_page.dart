@@ -29,8 +29,8 @@ class _StudentsPageState extends ConsumerState<StudentsPage> {
     return students.where((s) {
       return s.nom.toLowerCase().contains(q) ||
           s.prenom.toLowerCase().contains(q) ||
-          s.cne.toLowerCase().contains(q) ||
-          s.email.toLowerCase().contains(q);
+          s.adresse.toLowerCase().contains(q) ||
+          s.telephone.toLowerCase().contains(q);
     }).toList();
   }
 
@@ -64,7 +64,7 @@ class _StudentsPageState extends ConsumerState<StudentsPage> {
             onChanged: (v) =>
                 ref.read(studentSearchProvider.notifier).state = v,
             decoration: InputDecoration(
-              hintText: 'Search by name, CNE, email...',
+              hintText: 'Search by name, address, phone...',
               hintStyle:
                   const TextStyle(fontSize: 14, color: AppColors.white30),
               prefixIcon:
@@ -347,33 +347,54 @@ class _StudentCard extends ConsumerWidget {
                       ),
                     ),
                     const SizedBox(height: 3),
-                    Text(
-                      student.email,
-                      style: const TextStyle(
-                          fontSize: 12, color: AppColors.white50),
-                      overflow: TextOverflow.ellipsis,
+                    Row(
+                      children: [
+                        const Icon(Icons.place_outlined,
+                            size: 12, color: AppColors.white30),
+                        const SizedBox(width: 4),
+                        Flexible(
+                          child: Text(
+                            student.adresse.isEmpty
+                                ? 'Adresse non renseignee'
+                                : student.adresse,
+                            style: const TextStyle(
+                                fontSize: 12, color: AppColors.white50),
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                        ),
+                      ],
                     ),
                   ],
                 ),
               ),
               const SizedBox(width: 8),
-              // Status badge
-              Container(
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-                decoration: BoxDecoration(
-                  color: _statusColor(student.statut).withValues(alpha: 0.15),
-                  borderRadius: BorderRadius.circular(8),
-                ),
-                child: Text(
-                  student.statut,
-                  style: TextStyle(
-                    fontSize: 10,
-                    fontWeight: FontWeight.w600,
-                    color: _statusColor(student.statut),
+              // The etudiants table has no status column, so the row shows
+              // the telephone number, which it does have.
+              if (student.telephone.isNotEmpty)
+                Container(
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                  decoration: BoxDecoration(
+                    color: AppColors.primaryCyan.withValues(alpha: 0.12),
+                    borderRadius: BorderRadius.circular(8),
+                  ),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      const Icon(Icons.phone,
+                          size: 11, color: AppColors.primaryCyan),
+                      const SizedBox(width: 4),
+                      Text(
+                        student.telephone,
+                        style: const TextStyle(
+                          fontSize: 10,
+                          fontWeight: FontWeight.w600,
+                          color: AppColors.primaryCyan,
+                        ),
+                      ),
+                    ],
                   ),
                 ),
-              ),
               const SizedBox(width: 6),
               const Icon(Icons.chevron_right,
                   size: 18, color: AppColors.white30),
@@ -382,19 +403,6 @@ class _StudentCard extends ConsumerWidget {
         ),
       ),
     );
-  }
-
-  Color _statusColor(String statut) {
-    switch (statut.toUpperCase()) {
-      case 'INSCRIT':
-        return const Color(0xFF4CAF50);
-      case 'DIPLOME':
-        return AppColors.primaryCyan;
-      case 'EXCLU':
-        return Colors.redAccent;
-      default:
-        return AppColors.white50;
-    }
   }
 
   Future<bool?> _confirmDelete(BuildContext context) {

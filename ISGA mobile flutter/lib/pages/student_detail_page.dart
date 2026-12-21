@@ -14,12 +14,7 @@ class StudentDetailPage extends ConsumerWidget {
     final id = student.id!;
     final notesAsync = ref.watch(studentNotesProvider(id));
     final moyenneAsync = ref.watch(studentMoyenneProvider(id));
-    final parcoursAsync = ref.watch(studentParcoursProvider(id));
-    final decisionAsync = ref.watch(studentDecisionProvider(id));
-
-    final initials =
-        '${student.prenom.isNotEmpty ? student.prenom[0] : ''}'
-        '${student.nom.isNotEmpty ? student.nom[0] : ''}';
+    final initials = student.initials;
 
     return Scaffold(
       backgroundColor: AppColors.background,
@@ -61,7 +56,7 @@ class StudentDetailPage extends ConsumerWidget {
                       ),
                       child: Center(
                         child: Text(
-                          initials.toUpperCase(),
+                          initials,
                           style: const TextStyle(fontSize: 24, fontWeight: FontWeight.w700, color: AppColors.white),
                         ),
                       ),
@@ -72,14 +67,20 @@ class StudentDetailPage extends ConsumerWidget {
                       style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w600, color: AppColors.white),
                     ),
                     const SizedBox(height: 4),
-                    Text(student.email, style: const TextStyle(fontSize: 13, color: AppColors.white70)),
+                    Text(
+                      student.adresse.isEmpty
+                          ? 'Adresse non renseignee'
+                          : student.adresse,
+                      style: const TextStyle(
+                          fontSize: 13, color: AppColors.white70),
+                    ),
                     const SizedBox(height: 16),
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                       children: [
-                        _infoPill('CNE', student.cne),
-                        _infoPill('Status', student.statut),
-                        _infoPill('Born', student.dateNaissance),
+                        _infoPill('ID', '${student.id ?? '-'}'),
+                        _infoPill('Phone', student.telephone),
+                        _infoPill('Address', student.adresse),
                       ],
                     ),
                   ],
@@ -99,13 +100,41 @@ class StudentDetailPage extends ConsumerWidget {
                   loading: () => _loader(),
                   error: (e, _) => _errorChip(e),
                   data: (moyenne) => Row(
+                    crossAxisAlignment: CrossAxisAlignment.center,
                     children: [
                       Text(
                         moyenne.toStringAsFixed(2),
-                        style: const TextStyle(fontSize: 36, fontWeight: FontWeight.w700, color: AppColors.primaryCyan),
+                        style: const TextStyle(
+                          fontSize: 36,
+                          fontWeight: FontWeight.w700,
+                          color: AppColors.primaryCyan,
+                        ),
                       ),
                       const SizedBox(width: 8),
-                      const Text('/20', style: TextStyle(fontSize: 16, color: AppColors.white50)),
+                      const Text(
+                        '/20',
+                        style: TextStyle(
+                            fontSize: 16, color: AppColors.white50),
+                      ),
+                      const Spacer(),
+                      if (moyenne > 0)
+                        Container(
+                          padding: const EdgeInsets.symmetric(
+                              horizontal: 12, vertical: 6),
+                          decoration: BoxDecoration(
+                            color: _mentionColor(moyenne)
+                                .withValues(alpha: 0.15),
+                            borderRadius: BorderRadius.circular(10),
+                          ),
+                          child: Text(
+                            mentionFor(moyenne),
+                            style: TextStyle(
+                              fontSize: 13,
+                              fontWeight: FontWeight.w600,
+                              color: _mentionColor(moyenne),
+                            ),
+                          ),
+                        ),
                     ],
                   ),
                 ),
@@ -113,47 +142,6 @@ class StudentDetailPage extends ConsumerWidget {
             ),
           ),
 
-          // Decision card
-          SliverToBoxAdapter(
-            child: Padding(
-              padding: const EdgeInsets.fromLTRB(20, 12, 20, 0),
-              child: _buildSection(
-                title: 'Decision',
-                icon: Icons.gavel_rounded,
-                child: decisionAsync.when(
-                  loading: () => _loader(),
-                  error: (e, _) => _errorChip(e),
-                  data: (decision) => Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
-                    decoration: BoxDecoration(
-                      color: _decisionColor(decision).withValues(alpha: 0.15),
-                      borderRadius: BorderRadius.circular(10),
-                    ),
-                    child: Text(
-                      decision.isNotEmpty ? decision : '—',
-                      style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600, color: _decisionColor(decision)),
-                    ),
-                  ),
-                ),
-              ),
-            ),
-          ),
-
-          // Parcours card
-          SliverToBoxAdapter(
-            child: Padding(
-              padding: const EdgeInsets.fromLTRB(20, 12, 20, 0),
-              child: _buildSection(
-                title: 'Parcours',
-                icon: Icons.route_rounded,
-                child: parcoursAsync.when(
-                  loading: () => _loader(),
-                  error: (e, _) => _errorChip(e),
-                  data: (parcours) => _buildParcours(parcours),
-                ),
-              ),
-            ),
-          ),
 
           // Notes
           SliverToBoxAdapter(
@@ -163,7 +151,7 @@ class StudentDetailPage extends ConsumerWidget {
                 children: [
                   const Icon(Icons.assignment_rounded, size: 18, color: AppColors.primaryCyan),
                   const SizedBox(width: 8),
-                  Text('Notes', style: Theme.of(context).textTheme.titleLarge),
+                  Text('Marks', style: Theme.of(context).textTheme.titleLarge),
                 ],
               ),
             ),
@@ -183,7 +171,8 @@ class StudentDetailPage extends ConsumerWidget {
                 ? const SliverToBoxAdapter(
                     child: Padding(
                       padding: EdgeInsets.all(20),
-                      child: Text('No notes available', style: TextStyle(color: AppColors.white50)),
+                      child: Text('No marks recorded for this student',
+                          style: TextStyle(color: AppColors.white50)),
                     ),
                   )
                 : SliverList(
@@ -284,54 +273,8 @@ class StudentDetailPage extends ConsumerWidget {
     );
   }
 
-  Widget _buildParcours(dynamic data) {
-    if (data == null) {
-      return const Text('No parcours data', style: TextStyle(color: AppColors.white50));
-    }
-    if (data is Map) {
-      final entries = (data as Map<String, dynamic>).entries.toList();
-      if (entries.isEmpty) {
-        return const Text('No parcours data', style: TextStyle(color: AppColors.white50));
-      }
-      return Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: entries.map((e) {
-          return Padding(
-            padding: const EdgeInsets.symmetric(vertical: 3),
-            child: Row(
-              children: [
-                Text('${e.key}: ', style: const TextStyle(fontSize: 13, color: AppColors.white50)),
-                Flexible(
-                  child: Text('${e.value}', style: const TextStyle(fontSize: 13, color: AppColors.white)),
-                ),
-              ],
-            ),
-          );
-        }).toList(),
-      );
-    }
-    if (data is List) {
-      return Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: data.map((item) {
-          if (item is Map) {
-            return Padding(
-              padding: const EdgeInsets.symmetric(vertical: 3),
-              child: Text(
-                item.entries.map((e) => '${e.key}: ${e.value}').join(', '),
-                style: const TextStyle(fontSize: 13, color: AppColors.white),
-              ),
-            );
-          }
-          return Text('$item', style: const TextStyle(fontSize: 13, color: AppColors.white));
-        }).toList(),
-      );
-    }
-    return Text('$data', style: const TextStyle(fontSize: 13, color: AppColors.white));
-  }
-
   Widget _buildNoteRow(StudentNote note) {
-    final color = note.note >= 10 ? const Color(0xFF4CAF50) : Colors.redAccent;
+    final color = note.isPass ? const Color(0xFF4CAF50) : Colors.redAccent;
     return Container(
       margin: const EdgeInsets.symmetric(horizontal: 20, vertical: 3),
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
@@ -339,7 +282,22 @@ class StudentDetailPage extends ConsumerWidget {
       child: Row(
         children: [
           Expanded(
-            child: Text(note.matiere, style: const TextStyle(fontSize: 14, color: AppColors.white)),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  note.label,
+                  style: const TextStyle(
+                      fontSize: 14, color: AppColors.white),
+                ),
+                if (note.volumeHoraire > 0)
+                  Text(
+                    '${note.code} · ${note.volumeHoraire.round()}h',
+                    style: const TextStyle(
+                        fontSize: 11, color: AppColors.white30),
+                  ),
+              ],
+            ),
           ),
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
@@ -366,14 +324,9 @@ class StudentDetailPage extends ConsumerWidget {
     return Text('Unavailable', style: TextStyle(fontSize: 13, color: Colors.redAccent.withValues(alpha: 0.7)));
   }
 
-  Color _decisionColor(String decision) {
-    final d = decision.toLowerCase();
-    if (d.contains('admis') || d.contains('valid')) {
-      return const Color(0xFF4CAF50);
-    }
-    if (d.contains('ajourn') || d.contains('refus') || d.contains('exclu')) {
-      return Colors.redAccent;
-    }
-    return AppColors.primaryCyan;
+  Color _mentionColor(double moyenne) {
+    if (moyenne >= 14) return const Color(0xFF4CAF50);
+    if (moyenne >= 10) return AppColors.primaryCyan;
+    return Colors.redAccent;
   }
 }

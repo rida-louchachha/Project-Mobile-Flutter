@@ -3,10 +3,11 @@ import '../core/constants.dart';
 import '../models/student_model.dart';
 import 'offline_student_store.dart';
 
-/// Talks to the gestion-etudiants REST API.
+/// Talks to the students REST service deployed at
+/// `/RestProjectForExam/api`, which serves the `db_isi_fta` database.
 ///
-/// Every call tries the real gateway first. When it cannot be reached — the
-/// service is not running, or the context path is not deployed — the call is
+/// Every call tries the real service first. When it cannot be reached — the
+/// server is not running, or the context path is not deployed — the call is
 /// served from [OfflineStudentStore] instead of failing, so the Students
 /// screens stay usable. [usingOfflineData] says which of the two answered, so
 /// the UI can be honest about what is on screen.
@@ -24,6 +25,9 @@ class StudentService {
 
   String get _base =>
       '${ApiConstants.resolvedStudentApiBase}${ApiConstants.etudiantsEndpoint}';
+
+  String get _matieresBase =>
+      '${ApiConstants.resolvedStudentApiBase}${ApiConstants.matieresEndpoint}';
 
   /// Runs [live]; if the backend is unreachable, returns [fallback] instead.
   /// A genuine API answer — including a 4xx the server deliberately returned
@@ -65,25 +69,22 @@ class StudentService {
 
   // GET /etudiants
   Future<List<Student>> getAll() {
-    return _withFallback(
-      () async {
-        final response = await _dio.get(_base);
-        final list = response.data as List? ?? [];
-        return list.map((e) => Student.fromJson(e)).toList();
-      },
-      () => _store.getAll(),
-    );
+    return _withFallback(() async {
+      final response = await _dio.get(_base);
+      final list = response.data as List? ?? const [];
+      return list
+          .whereType<Map<String, dynamic>>()
+          .map(Student.fromJson)
+          .toList();
+    }, () => _store.getAll());
   }
 
   // GET /etudiants/{id}
   Future<Student> getById(int id) {
-    return _withFallback(
-      () async {
-        final response = await _dio.get('$_base/$id');
-        return Student.fromJson(response.data);
-      },
-      () => _store.getById(id),
-    );
+    return _withFallback(() async {
+      final response = await _dio.get('$_base/$id');
+      return Student.fromJson(response.data);
+    }, () => _store.getById(id));
   }
 
   // POST /etudiants
@@ -112,57 +113,43 @@ class StudentService {
 
   // GET /etudiants/{id}/notes
   Future<List<StudentNote>> getNotes(int id) {
-    return _withFallback(
-      () async {
-        final response = await _dio.get('$_base/$id/notes');
-        final list = response.data is List ? response.data as List : [];
-        return list.map((e) => StudentNote.fromJson(e)).toList();
-      },
-      () => _store.getNotes(id),
-    );
+    return _withFallback(() async {
+      final response = await _dio.get('$_base/$id/notes');
+      final list = response.data is List ? response.data as List : const [];
+      return list
+          .whereType<Map<String, dynamic>>()
+          .map(StudentNote.fromJson)
+          .toList();
+    }, () => _store.getNotes(id));
   }
 
   // GET /etudiants/{id}/moyenne
+  //
+  // The service answers with a bare number, so a plain-text body is the
+  // normal case; the other branches cover a wrapped or numeric variant.
   Future<double> getMoyenne(int id) {
-    return _withFallback(
-      () async {
-        final response = await _dio.get('$_base/$id/moyenne');
-        if (response.data is num) return (response.data as num).toDouble();
-        if (response.data is Map) {
-          final val = response.data['moyenne'] ?? response.data['average'] ?? 0;
-          return (val as num).toDouble();
-        }
-        return 0;
-      },
-      () => _store.getMoyenne(id),
-    );
+    return _withFallback(() async {
+      final response = await _dio.get('$_base/$id/moyenne');
+      final data = response.data;
+      if (data is num) return data.toDouble();
+      if (data is String) return double.tryParse(data.trim()) ?? 0;
+      if (data is Map) {
+        final value = data['moyenne'] ?? data['average'] ?? 0;
+        return value is num ? value.toDouble() : 0;
+      }
+      return 0;
+    }, () => _store.getMoyenne(id));
   }
 
-  // GET /etudiants/{id}/parcours
-  Future<dynamic> getParcours(int id) {
-    return _withFallback(
-      () async {
-        final response = await _dio.get('$_base/$id/parcours');
-        return response.data;
-      },
-      () => _store.getParcours(id),
-    );
-  }
-
-  // GET /etudiants/{id}/decision
-  Future<String> getDecision(int id) {
-    return _withFallback(
-      () async {
-        final response = await _dio.get('$_base/$id/decision');
-        if (response.data is String) return response.data;
-        if (response.data is Map) {
-          return response.data['decision']?.toString() ??
-              response.data.values.first?.toString() ??
-              '';
-        }
-        return response.data.toString();
-      },
-      () => _store.getDecision(id),
-    );
+  // GET /matieres
+  Future<List<Matiere>> getMatieres() {
+    return _withFallback(() async {
+      final response = await _dio.get(_matieresBase);
+      final list = response.data is List ? response.data as List : const [];
+      return list
+          .whereType<Map<String, dynamic>>()
+          .map(Matiere.fromJson)
+          .toList();
+    }, () => _store.getMatieres());
   }
 }

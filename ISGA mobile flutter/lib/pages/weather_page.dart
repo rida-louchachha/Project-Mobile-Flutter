@@ -731,7 +731,7 @@ class _WeatherPageState extends ConsumerState<WeatherPage> {
         physics: const NeverScrollableScrollPhysics(),
         mainAxisSpacing: 12,
         crossAxisSpacing: 12,
-        childAspectRatio: 1.5,
+        childAspectRatio: 1.38,
         children: tiles,
       ),
     );

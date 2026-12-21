@@ -361,7 +361,7 @@ class ForecastDetailPage extends ConsumerWidget {
         physics: const NeverScrollableScrollPhysics(),
         mainAxisSpacing: 12,
         crossAxisSpacing: 12,
-        childAspectRatio: 1.5,
+        childAspectRatio: 1.38,
         children: [
           MetricTile(
             icon: Icons.local_fire_department_outlined,

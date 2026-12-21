@@ -609,13 +609,20 @@ class MetricTile extends StatelessWidget {
             ),
           ],
           const SizedBox(height: 8),
-          Text(
-            note,
-            maxLines: 3,
-            style: const TextStyle(
-              fontSize: 11.5,
-              height: 1.3,
-              color: AppColors.white50,
+          // Flexible, so a long caption shrinks and ellipsises instead of
+          // overflowing the grid cell. A fixed-height Text here overflows by
+          // a fraction of a pixel as soon as the note wraps to a third line,
+          // which is what produced the yellow overflow stripes.
+          Flexible(
+            child: Text(
+              note,
+              maxLines: 3,
+              overflow: TextOverflow.ellipsis,
+              style: const TextStyle(
+                fontSize: 11.5,
+                height: 1.3,
+                color: AppColors.white50,
+              ),
             ),
           ),
         ],

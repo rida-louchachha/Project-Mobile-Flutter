@@ -13,6 +13,7 @@ class ApiConstants {
   static const String studentApiBase =
       'http://localhost:8080/RestProjectForExam/api';
   static const String etudiantsEndpoint = '/etudiants';
+  static const String matieresEndpoint = '/matieres';
 
   /// Resolve the right host for the current runtime.
   /// - Web / iOS simulator: localhost works because it runs on the host.
