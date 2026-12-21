@@ -3,7 +3,7 @@ import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { IonContent, IonIcon, IonSpinner, NavController, ToastController } from '@ionic/angular/standalone';
 import { addIcons } from 'ionicons';
-import { closeOutline, personOutline, ribbonOutline, mailOutline, calendarOutline } from 'ionicons/icons';
+import { closeOutline, personOutline, locationOutline, callOutline } from 'ionicons/icons';
 import { StudentService } from '../../services/student.service';
 import { NavigationStateService } from '../../services/navigation-state.service';
 import { Student } from '../../models/student.model';
@@ -39,35 +39,17 @@ import { Student } from '../../models/student.model';
             </div>
           </div>
           <div class="field">
-            <label>CNE</label>
+            <label>Address</label>
             <div class="input-wrap">
-              <ion-icon name="ribbon-outline" class="field-icon"></ion-icon>
-              <input type="text" [(ngModel)]="form.cne" placeholder="CNE" required/>
+              <ion-icon name="location-outline" class="field-icon"></ion-icon>
+              <input type="text" [(ngModel)]="form.adresse" placeholder="Address" required/>
             </div>
           </div>
           <div class="field">
-            <label>Email</label>
+            <label>Phone</label>
             <div class="input-wrap">
-              <ion-icon name="mail-outline" class="field-icon"></ion-icon>
-              <input type="email" [(ngModel)]="form.email" placeholder="Email" required/>
-            </div>
-          </div>
-          <div class="field">
-            <label>Date of Birth</label>
-            <div class="input-wrap">
-              <ion-icon name="calendar-outline" class="field-icon"></ion-icon>
-              <input type="date" [(ngModel)]="form.dateNaissance" required/>
-            </div>
-          </div>
-
-          <div class="status-section">
-            <label>Status</label>
-            <div class="status-row">
-              @for (s of statuts; track s) {
-                <button class="status-chip" [class.selected]="form.statut === s" (click)="form.statut = s">
-                  {{ s }}
-                </button>
-              }
+              <ion-icon name="call-outline" class="field-icon"></ion-icon>
+              <input type="tel" [(ngModel)]="form.telephone" placeholder="Phone" required/>
             </div>
           </div>
 
@@ -149,17 +131,14 @@ export class StudentFormPage implements OnInit {
   private navCtrl = inject(NavController);
   private toastCtrl = inject(ToastController);
 
-  statuts = ['INSCRIT', 'DIPLOME', 'EXCLU'];
   saving = false;
   isEdit = false;
   editId?: number;
 
-  form: Student = {
-    cne: '', nom: '', prenom: '', email: '', dateNaissance: '', statut: 'INSCRIT',
-  };
+  form: Student = { nom: '', prenom: '', adresse: '', telephone: '' };
 
   constructor() {
-    addIcons({ closeOutline, personOutline, ribbonOutline, mailOutline, calendarOutline });
+    addIcons({ closeOutline, personOutline, locationOutline, callOutline });
   }
 
   ngOnInit() {
@@ -172,8 +151,8 @@ export class StudentFormPage implements OnInit {
   }
 
   async submit() {
-    if (!this.form.prenom.trim() || !this.form.nom.trim() || !this.form.cne.trim() ||
-        !this.form.email.trim() || !this.form.dateNaissance.trim()) {
+    if (!this.form.prenom.trim() || !this.form.nom.trim() ||
+        !this.form.adresse.trim() || !this.form.telephone.trim()) {
       const toast = await this.toastCtrl.create({
         message: 'Please fill all fields', duration: 2000, color: 'danger',
         position: 'bottom', cssClass: 'custom-toast',

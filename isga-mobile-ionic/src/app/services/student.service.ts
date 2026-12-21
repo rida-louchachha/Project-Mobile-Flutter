@@ -4,7 +4,15 @@ import { Observable, from, map, throwError } from 'rxjs';
 import { catchError } from 'rxjs/operators';
 import { Capacitor, CapacitorHttp, HttpResponse } from '@capacitor/core';
 import { ApiConstants } from '../core/constants';
-import { Student, StudentNote, studentFromJson, studentToJson, studentNoteFromJson } from '../models/student.model';
+import {
+  Student,
+  StudentNote,
+  Matiere,
+  studentFromJson,
+  studentToJson,
+  studentNoteFromJson,
+  matiereFromJson,
+} from '../models/student.model';
 
 @Injectable({ providedIn: 'root' })
 export class StudentService {
@@ -37,6 +45,10 @@ export class StudentService {
 
   private get base(): string {
     return `${this.resolveStudentApiBaseUrl()}${ApiConstants.etudiantsEndpoint}`;
+  }
+
+  private get matieresBase(): string {
+    return `${this.resolveStudentApiBaseUrl()}${ApiConstants.matieresEndpoint}`;
   }
 
   /** Native HTTP via Capacitor (no CORS, no ATS issues for HTTP). */
@@ -128,6 +140,7 @@ export class StudentService {
     return this.request<any>('GET', `${this.base}/${id}/moyenne`).pipe(
       map(data => {
         if (typeof data === 'number') return data;
+        if (typeof data === 'string') return Number(data.trim()) || 0;
         if (data && typeof data === 'object') {
           return Number(data.moyenne ?? data.average ?? 0);
         }
@@ -137,22 +150,11 @@ export class StudentService {
     );
   }
 
-  getParcours(id: number): Observable<any> {
-    return this.request<any>('GET', `${this.base}/${id}/parcours`).pipe(
+  getMatieres(): Observable<Matiere[]> {
+    return this.request<any[]>('GET', this.matieresBase).pipe(
+      map(list => (Array.isArray(list) ? list : []).map(e => matiereFromJson(e))),
       catchError(this.toFriendlyError),
     );
   }
 
-  getDecision(id: number): Observable<string> {
-    return this.request<any>('GET', `${this.base}/${id}/decision`).pipe(
-      map(data => {
-        if (typeof data === 'string') return data;
-        if (data && typeof data === 'object') {
-          return String(data.decision ?? Object.values(data)[0] ?? '');
-        }
-        return String(data);
-      }),
-      catchError(this.toFriendlyError),
-    );
-  }
 }

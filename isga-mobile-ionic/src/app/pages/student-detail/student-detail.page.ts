@@ -3,10 +3,15 @@ import { CommonModule } from '@angular/common';
 import { ActivatedRoute, Router } from '@angular/router';
 import { IonContent, IonIcon, IonSpinner, NavController } from '@ionic/angular/standalone';
 import { addIcons } from 'ionicons';
-import { arrowBackOutline, createOutline, barChartOutline, hammerOutline, navigateOutline, documentTextOutline } from 'ionicons/icons';
+import { arrowBackOutline, createOutline, barChartOutline, documentTextOutline } from 'ionicons/icons';
 import { StudentService } from '../../services/student.service';
 import { NavigationStateService } from '../../services/navigation-state.service';
-import { Student, StudentNote } from '../../models/student.model';
+import {
+  Student,
+  StudentNote,
+  noteLabel,
+  mentionFor,
+} from '../../models/student.model';
 
 @Component({
   selector: 'app-student-detail-page',
@@ -31,11 +36,11 @@ import { Student, StudentNote } from '../../models/student.model';
           <div class="hero-card">
             <div class="hero-avatar">{{ initials }}</div>
             <div class="hero-name">{{ student.prenom }} {{ student.nom }}</div>
-            <div class="hero-email">{{ student.email }}</div>
+            <div class="hero-email">{{ student.adresse || 'Adresse non renseignee' }}</div>
             <div class="pills-row">
-              <div class="pill"><span class="pill-label">CNE</span><span class="pill-value">{{ student.cne }}</span></div>
-              <div class="pill"><span class="pill-label">Status</span><span class="pill-value">{{ student.statut }}</span></div>
-              <div class="pill"><span class="pill-label">Born</span><span class="pill-value">{{ student.dateNaissance }}</span></div>
+              <div class="pill"><span class="pill-label">ID</span><span class="pill-value">{{ student.id ?? '-' }}</span></div>
+              <div class="pill"><span class="pill-label">Phone</span><span class="pill-value">{{ student.telephone }}</span></div>
+              <div class="pill"><span class="pill-label">Address</span><span class="pill-value">{{ student.adresse }}</span></div>
             </div>
           </div>
 
@@ -51,41 +56,21 @@ import { Student, StudentNote } from '../../models/student.model';
               <div class="avg-row">
                 <span class="avg-value">{{ moyenne.toFixed(2) }}</span>
                 <span class="avg-suffix">/20</span>
+                @if (moyenne > 0) {
+                  <div class="mention-badge" [style.background]="mentionColor(moyenne) + '26'"
+                       [style.color]="mentionColor(moyenne)">
+                    {{ mention }}
+                  </div>
+                }
               </div>
             }
           </div>
 
-          <!-- Decision -->
-          <div class="section-card">
-            <div class="section-head">
-              <ion-icon name="hammer-outline"></ion-icon>
-              <span>Decision</span>
-            </div>
-            @if (decisionLoading) { <ion-spinner name="crescent" color="primary" style="width:20px;height:20px;"></ion-spinner> }
-            @else if (decisionError) { <span class="err-text">Unavailable</span> }
-            @else {
-              <div class="decision-badge" [style.background]="decisionColor(decision) + '26'"
-                   [style.color]="decisionColor(decision)">
-                {{ decision || '—' }}
-              </div>
-            }
-          </div>
-
-          <!-- Parcours -->
-          <div class="section-card">
-            <div class="section-head">
-              <ion-icon name="navigate-outline"></ion-icon>
-              <span>Parcours</span>
-            </div>
-            @if (parcoursLoading) { <ion-spinner name="crescent" color="primary" style="width:20px;height:20px;"></ion-spinner> }
-            @else if (parcoursError) { <span class="err-text">Unavailable</span> }
-            @else { <div [innerHTML]="renderParcours(parcours)"></div> }
-          </div>
 
           <!-- Notes header -->
           <div class="notes-header">
             <ion-icon name="document-text-outline"></ion-icon>
-            <span>Notes</span>
+            <span>Marks</span>
           </div>
 
           @if (notesLoading) {
@@ -95,11 +80,16 @@ import { Student, StudentNote } from '../../models/student.model';
           } @else if (notesError) {
             <div style="padding:20px;"><span class="err-text">Unavailable</span></div>
           } @else if (notes.length === 0) {
-            <div style="padding:20px;"><span style="color:var(--app-white-50);">No notes available</span></div>
+            <div style="padding:20px;"><span style="color:var(--app-white-50);">No marks recorded for this student</span></div>
           } @else {
-            @for (note of notes; track note.matiere) {
+            @for (note of notes; track note.code) {
               <div class="note-row">
-                <span class="note-subject">{{ note.matiere }}</span>
+                <span class="note-subject">
+                  {{ label(note) }}
+                  @if (note.volumeHoraire > 0) {
+                    <small>{{ note.code }} &middot; {{ note.volumeHoraire }}h</small>
+                  }
+                </span>
                 <div class="note-badge" [style.background]="(note.note >= 10 ? '#4CAF50' : '#EF5350') + '26'"
                      [style.color]="note.note >= 10 ? '#4CAF50' : '#EF5350'">
                   {{ note.note.toFixed(1) }}
@@ -162,7 +152,8 @@ import { Student, StudentNote } from '../../models/student.model';
     .avg-row { display: flex; align-items: baseline; }
     .avg-value { font-size: 36px; font-weight: 700; color: var(--app-primary-cyan); }
     .avg-suffix { font-size: 16px; color: var(--app-white-50); margin-left: 8px; }
-    .decision-badge { padding: 8px 14px; border-radius: 10px; font-size: 16px; font-weight: 600; display: inline-block; }
+    .mention-badge { margin-left: auto; padding: 6px 12px; border-radius: 10px; font-size: 13px; font-weight: 600; }
+    .note-subject small { display: block; font-size: 11px; color: var(--app-white-30, rgba(255,255,255,0.3)); margin-top: 2px; }
     .err-text { font-size: 13px; color: rgba(239, 83, 80, 0.7); }
 
     .notes-header {
@@ -197,16 +188,10 @@ export class StudentDetailPage implements OnInit {
   moyenneLoading = true;
   moyenneError = false;
 
-  decision = '';
-  decisionLoading = true;
-  decisionError = false;
-
-  parcours: any = null;
-  parcoursLoading = true;
-  parcoursError = false;
+  mention = '';
 
   constructor() {
-    addIcons({ arrowBackOutline, createOutline, barChartOutline, hammerOutline, navigateOutline, documentTextOutline });
+    addIcons({ arrowBackOutline, createOutline, barChartOutline, documentTextOutline });
   }
 
   ngOnInit() {
@@ -228,47 +213,27 @@ export class StudentDetailPage implements OnInit {
     });
 
     this.studentService.getMoyenne(id).subscribe({
-      next: m => { this.moyenne = m; this.moyenneLoading = false; },
+      next: m => {
+        this.moyenne = m;
+        this.mention = mentionFor(m);
+        this.moyenneLoading = false;
+      },
       error: () => { this.moyenneError = true; this.moyenneLoading = false; },
     });
-
-    this.studentService.getParcours(id).subscribe({
-      next: p => { this.parcours = p; this.parcoursLoading = false; },
-      error: () => { this.parcoursError = true; this.parcoursLoading = false; },
-    });
-
-    this.studentService.getDecision(id).subscribe({
-      next: d => { this.decision = d; this.decisionLoading = false; },
-      error: () => { this.decisionError = true; this.decisionLoading = false; },
-    });
   }
 
-  decisionColor(decision: string): string {
-    const d = decision.toLowerCase();
-    if (d.includes('admis') || d.includes('valid')) return '#4CAF50';
-    if (d.includes('ajourn') || d.includes('refus') || d.includes('exclu')) return '#EF5350';
-    return '#00D4FF';
+  /** The subject name of a mark, used by the template. */
+  label(note: StudentNote): string {
+    return noteLabel(note);
   }
 
-  renderParcours(data: any): string {
-    if (!data) return '<span style="color:var(--app-white-50)">No parcours data</span>';
-    if (typeof data === 'object' && !Array.isArray(data)) {
-      const entries = Object.entries(data);
-      if (entries.length === 0) return '<span style="color:var(--app-white-50)">No parcours data</span>';
-      return entries.map(([k, v]) =>
-        `<div style="padding:3px 0;"><span style="font-size:13px;color:var(--app-white-50)">${k}: </span><span style="font-size:13px;color:var(--app-white)">${v}</span></div>`
-      ).join('');
-    }
-    if (Array.isArray(data)) {
-      return data.map(item => {
-        if (typeof item === 'object') {
-          return `<div style="padding:3px 0;font-size:13px;color:var(--app-white)">${Object.entries(item).map(([k, v]) => `${k}: ${v}`).join(', ')}</div>`;
-        }
-        return `<div style="font-size:13px;color:var(--app-white)">${item}</div>`;
-      }).join('');
-    }
-    return `<span style="font-size:13px;color:var(--app-white)">${data}</span>`;
+  mentionColor(moyenne: number): string {
+    if (moyenne >= 14) return '#4CAF50';
+    if (moyenne >= 10) return '#00D4FF';
+    return '#EF5350';
   }
+
+
 
   openEdit() {
     this.navState.studentFormData = this.student;

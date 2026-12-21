@@ -34,7 +34,7 @@ import { Student } from '../../models/student.model';
         <div class="search-wrap">
           <ion-icon name="search-outline" class="search-icon"></ion-icon>
           <input type="text" class="search-input"
-                 placeholder="Search by name, CNE, email..."
+                 placeholder="Search by name, address, phone..."
                  [(ngModel)]="searchQuery"/>
           @if (searchQuery) {
             <button class="clear-btn" (click)="searchQuery = ''">
@@ -84,12 +84,17 @@ import { Student } from '../../models/student.model';
                 </div>
                 <div class="info">
                   <div class="name">{{ student.prenom }} {{ student.nom }}</div>
-                  <div class="email-text">{{ student.email }}</div>
+                  <div class="email-text">
+                    <ion-icon name="location-outline"></ion-icon>
+                    {{ student.adresse || 'Adresse non renseignee' }}
+                  </div>
                 </div>
-                <div class="status-badge" [style.background]="statusColor(student.statut) + '26'"
-                     [style.color]="statusColor(student.statut)">
-                  {{ student.statut }}
-                </div>
+                @if (student.telephone) {
+                  <div class="phone-badge">
+                    <ion-icon name="call-outline"></ion-icon>
+                    {{ student.telephone }}
+                  </div>
+                }
                 <ion-icon name="chevron-forward" class="chevron"></ion-icon>
                 <button class="delete-btn" (click)="confirmDelete($event, student)" title="Delete">
                   <ion-icon name="trash-outline"></ion-icon>
@@ -162,7 +167,11 @@ import { Student } from '../../models/student.model';
     }
     .info { flex: 1; margin-left: 14px; overflow: hidden; }
     .name { font-size: 15px; font-weight: 600; color: var(--app-white); }
-    .email-text { font-size: 12px; color: var(--app-white-50); margin-top: 3px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .email-text { font-size: 12px; color: var(--app-white-50); margin-top: 3px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; display: flex; align-items: center; gap: 4px; }
+    .email-text ion-icon { font-size: 12px; color: var(--app-white-30, rgba(255,255,255,0.3)); }
+    .phone-badge { display: flex; align-items: center; gap: 4px; padding: 4px 10px; border-radius: 8px; font-size: 10px; font-weight: 600; white-space: nowrap;
+      background: rgba(0, 212, 255, 0.12); color: #00D4FF; }
+    .phone-badge ion-icon { font-size: 11px; }
     .status-badge {
       padding: 4px 10px; border-radius: 8px; font-size: 10px;
       font-weight: 600; margin-left: 8px; flex-shrink: 0;
@@ -201,8 +210,8 @@ export class StudentsPage implements OnInit {
     return this.students.filter(s =>
       s.nom.toLowerCase().includes(q) ||
       s.prenom.toLowerCase().includes(q) ||
-      s.cne.toLowerCase().includes(q) ||
-      s.email.toLowerCase().includes(q)
+      s.adresse.toLowerCase().includes(q) ||
+      s.telephone.toLowerCase().includes(q)
     );
   }
 
@@ -233,15 +242,6 @@ export class StudentsPage implements OnInit {
 
   getInitials(s: Student): string {
     return ((s.prenom?.[0] ?? '') + (s.nom?.[0] ?? '')).toUpperCase();
-  }
-
-  statusColor(statut: string): string {
-    switch (statut.toUpperCase()) {
-      case 'INSCRIT': return '#4CAF50';
-      case 'DIPLOME': return '#00D4FF';
-      case 'EXCLU': return '#EF5350';
-      default: return 'rgba(255,255,255,0.5)';
-    }
   }
 
   openDetail(student: Student) {
