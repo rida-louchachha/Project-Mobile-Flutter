@@ -1,13 +1,15 @@
 import { Component, inject } from '@angular/core';
+import { CommonModule } from '@angular/common';
 import { Router } from '@angular/router';
 import { IonIcon } from '@ionic/angular/standalone';
 import { addIcons } from 'ionicons';
-import { calculatorOutline } from 'ionicons/icons';
+import { calculatorOutline, closeOutline } from 'ionicons/icons';
+import { NavigationStateService } from '../services/navigation-state.service';
 
 @Component({
   selector: 'app-home-page',
   standalone: true,
-  imports: [IonIcon],
+  imports: [CommonModule, IonIcon],
   template: `
     <div class="home-center">
       <div class="logo-circle">
@@ -22,6 +24,21 @@ import { calculatorOutline } from 'ionicons/icons';
         <ion-icon name="calculator-outline"></ion-icon>
         <span>Calculatrice</span>
       </button>
+
+      <!-- The last calculation sent over from the calculator. Reading the
+           signal here is what makes it appear without this page being
+           rebuilt, since the tabs shell keeps every page alive. -->
+      @if (calculation(); as calc) {
+        <div class="result-card">
+          <button class="dismiss" (click)="clearCalculation()" title="Effacer">
+            <ion-icon name="close-outline"></ion-icon>
+          </button>
+          <div class="result-label">Dernier calcul</div>
+          <div class="result-expression">{{ calc.expression }}</div>
+          <div class="result-value">= {{ calc.result }}</div>
+          <div class="result-time">{{ calc.at | date: 'HH:mm:ss' }}</div>
+        </div>
+      }
     </div>
   `,
   styles: [`
@@ -60,16 +77,55 @@ import { calculatorOutline } from 'ionicons/icons';
     }
     .calc-btn:active { transform: scale(0.96); }
     .calc-btn ion-icon { font-size: 20px; }
+
+    .result-card {
+      position: relative;
+      margin-top: 22px; padding: 16px 44px 14px 20px;
+      min-width: 240px; text-align: left;
+      background: rgba(36, 28, 64, 0.65);
+      border: 1px solid rgba(168, 85, 247, 0.28);
+      border-radius: 16px;
+    }
+    .result-label {
+      font-size: 10px; letter-spacing: 1.1px; text-transform: uppercase;
+      color: var(--app-white-50);
+    }
+    .result-expression {
+      margin-top: 6px; font-size: 15px; color: var(--app-white-70);
+    }
+    .result-value {
+      margin-top: 2px; font-size: 30px; font-weight: 700;
+      color: var(--app-primary); line-height: 1.2;
+    }
+    .result-time {
+      margin-top: 4px; font-size: 11px; color: var(--app-white-30);
+    }
+    .dismiss {
+      position: absolute; top: 10px; right: 10px;
+      width: 26px; height: 26px; border-radius: 50%;
+      border: none; background: rgba(255,255,255,0.07);
+      color: var(--app-white-50); cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .dismiss ion-icon { font-size: 15px; }
   `],
 })
 export class HomePage {
   private router = inject(Router);
+  private navState = inject(NavigationStateService);
+
+  /** The last calculation sent from the calculator, or null. */
+  readonly calculation = this.navState.lastCalculation;
 
   constructor() {
-    addIcons({ calculatorOutline });
+    addIcons({ calculatorOutline, closeOutline });
   }
 
   openCalculator() {
     this.router.navigate(['/calculator']);
+  }
+
+  clearCalculation() {
+    this.navState.lastCalculation.set(null);
   }
 }

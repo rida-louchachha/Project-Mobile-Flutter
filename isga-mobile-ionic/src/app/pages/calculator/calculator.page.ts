@@ -1,8 +1,10 @@
 import { Component, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { IonContent, IonIcon, NavController } from '@ionic/angular/standalone';
+import { Router } from '@angular/router';
+import { NavigationStateService } from '../../services/navigation-state.service';
 import { addIcons } from 'ionicons';
-import { arrowBackOutline, backspaceOutline } from 'ionicons/icons';
+import { arrowForwardCircleOutline, arrowBackOutline, backspaceOutline } from 'ionicons/icons';
 
 type Operator = '+' | '-' | '×' | '÷';
 
@@ -22,12 +24,21 @@ type Operator = '+' | '-' | '×' | '÷';
           <span class="spacer"></span>
         </div>
 
-        <!-- Screen -->
-        <div class="screen">
+        <!-- Screen. Once a result is showing it can be tapped to send the
+             calculation to the home screen. -->
+        <div class="screen"
+             [class.tappable]="hasResult"
+             (click)="sendToHome()">
           <div class="history">{{ history }}</div>
           <div class="display" [class.small]="display.length > 9">
             {{ display }}
           </div>
+          @if (hasResult) {
+            <div class="send-hint">
+              <ion-icon name="arrow-forward-circle-outline"></ion-icon>
+              Appuyer pour envoyer a l'accueil
+            </div>
+          }
         </div>
 
         <!-- Keypad -->
@@ -99,7 +110,16 @@ type Operator = '+' | '-' | '×' | '÷';
       flex: 1; display: flex; flex-direction: column;
       align-items: flex-end; justify-content: flex-end;
       padding: 16px 8px; min-height: 90px; overflow: hidden;
+      border-radius: 16px; transition: background 0.15s ease;
     }
+    .screen.tappable { cursor: pointer; }
+    .screen.tappable:active { background: rgba(168, 85, 247, 0.07); }
+    .send-hint {
+      display: flex; align-items: center; gap: 5px;
+      margin-top: 8px; font-size: 11px; color: var(--app-primary);
+      opacity: 0.85;
+    }
+    .send-hint ion-icon { font-size: 14px; }
     .history {
       font-size: 15px; color: var(--app-white-50);
       min-height: 20px; margin-bottom: 6px;
@@ -141,6 +161,18 @@ type Operator = '+' | '-' | '×' | '÷';
 })
 export class CalculatorPage {
   private navCtrl = inject(NavController);
+  private router = inject(Router);
+  private navState = inject(NavigationStateService);
+
+  /**
+   * True while a finished result is on screen, i.e. equals was the last
+   * thing pressed. Typing anything new clears it, so only a real result can
+   * be sent to the home screen.
+   */
+  hasResult = false;
+
+  /** The two operands and the operator, e.g. "12 + 15". */
+  private expression = '';
 
   /** What the screen shows. Always a string, so "0," is representable. */
   display = '0';
@@ -162,7 +194,7 @@ export class CalculatorPage {
   private startNew = true;
 
   constructor() {
-    addIcons({ arrowBackOutline, backspaceOutline });
+    addIcons({ arrowBackOutline, backspaceOutline, arrowForwardCircleOutline });
   }
 
   goBack() {
@@ -174,6 +206,7 @@ export class CalculatorPage {
   // -----------------------------------------------------------------
 
   digit(d: string) {
+    this.hasResult = false;
     if (this.startNew) {
       this.display = d;
       this.startNew = false;
@@ -184,6 +217,7 @@ export class CalculatorPage {
   }
 
   decimal() {
+    this.hasResult = false;
     if (this.startNew) {
       this.display = '0,';
       this.startNew = false;
@@ -193,6 +227,7 @@ export class CalculatorPage {
   }
 
   backspace() {
+    this.hasResult = false;
     if (this.startNew) return;
     this.display = this.display.length > 1
       ? this.display.slice(0, -1)
@@ -201,6 +236,8 @@ export class CalculatorPage {
   }
 
   clear() {
+    this.hasResult = false;
+    this.expression = '';
     this.display = '0';
     this.history = '';
     this.accumulator = null;
@@ -209,6 +246,7 @@ export class CalculatorPage {
   }
 
   toggleSign() {
+    this.hasResult = false;
     if (this.display === '0') return;
     this.display = this.display.startsWith('-')
       ? this.display.slice(1)
@@ -216,6 +254,7 @@ export class CalculatorPage {
   }
 
   percent() {
+    this.hasResult = false;
     this.display = this.format(this.value / 100);
     this.startNew = true;
   }
@@ -225,6 +264,7 @@ export class CalculatorPage {
   // -----------------------------------------------------------------
 
   setOperator(op: Operator) {
+    this.hasResult = false;
     // Pressing an operator twice only changes which one is pending.
     if (this.pendingOp && this.startNew) {
       this.pendingOp = op;
@@ -254,12 +294,30 @@ export class CalculatorPage {
     const result = this.apply(this.accumulator, right, this.pendingOp);
     if (result === null) return this.showError();
 
-    this.history =
-      `${this.format(this.accumulator)} ${this.pendingOp} ${this.format(right)} =`;
+    this.expression =
+      `${this.format(this.accumulator)} ${this.pendingOp} ${this.format(right)}`;
+    this.history = `${this.expression} =`;
     this.display = this.format(result);
     this.accumulator = null;
     this.pendingOp = null;
     this.startNew = true;
+    this.hasResult = true;
+  }
+
+  /**
+   * Sends the finished calculation to the home screen and goes there.
+   *
+   * Does nothing unless a result is actually on screen, so tapping a
+   * half-typed number cannot navigate away by accident.
+   */
+  sendToHome() {
+    if (!this.hasResult) return;
+    this.navState.lastCalculation.set({
+      expression: this.expression,
+      result: this.display,
+      at: new Date(),
+    });
+    this.router.navigate(['/tabs']);
   }
 
   /** Returns null when the operation has no result, i.e. division by zero. */
@@ -273,6 +331,7 @@ export class CalculatorPage {
   }
 
   private showError() {
+    this.hasResult = false;
     this.display = 'Division par 0';
     this.history = '';
     this.accumulator = null;
