@@ -42,7 +42,7 @@ import dao.Student;
  *   PUT    /api/etudiants/{id}         update
  *   DELETE /api/etudiants/{id}         delete
  *   GET    /api/etudiants/{id}/notes   marks, with the subject of each
- *   GET    /api/etudiants/{id}/moyenne weighted average
+ *   GET    /api/etudiants/{id}/moyenne mean of the marks
  *   GET    /api/matieres               every subject
  * </pre>
  */

@@ -25,7 +25,7 @@ All under the `/api` mapping:
 | PUT | `/api/etudiants/{id}` | updates, returns the new list |
 | DELETE | `/api/etudiants/{id}` | deletes, returns the new list |
 | GET | `/api/etudiants/{id}/notes` | marks, each with its subject |
-| GET | `/api/etudiants/{id}/moyenne` | average weighted by teaching hours |
+| GET | `/api/etudiants/{id}/moyenne` | mean of the marks (SQL `AVG`) |
 | GET | `/api/matieres` | every subject |
 
 A student is `{ id, nom, prenom, adresse, telephone }` and a mark is

@@ -87,7 +87,7 @@ machine's LAN address.
 
 A student carries `nom`, `prenom`, `adresse` and `telephone`, which are the
 columns the `etudiants` table holds. Marks arrive with their subject, and the
-average is weighted by each subject's teaching hours.
+average is the plain mean the service computes with SQL `AVG`.
 
 When the students API cannot be reached, the Flutter app falls back to a
 built-in dataset and shows a banner saying so, rather than failing outright.

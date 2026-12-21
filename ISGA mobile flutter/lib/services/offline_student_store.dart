@@ -121,22 +121,22 @@ class OfflineStudentStore {
     return List<Matiere>.of(_matieres);
   }
 
-  /// Average weighted by each subject's teaching hours, the way the service
-  /// computes it, rounded to two decimals.
+  /// The plain mean of the marks, rounded to two decimals.
+  ///
+  /// The service computes it with SQL `AVG(NOTES)`, so each subject counts
+  /// once regardless of its teaching hours. This mirrors that exactly: if the
+  /// two disagreed, switching between live and offline data would silently
+  /// change a student's average.
   double getMoyenne(int id) {
     _seed();
     final notes = _notes[id] ?? const <StudentNote>[];
     if (notes.isEmpty) return 0;
 
-    var weighted = 0.0;
-    var hours = 0.0;
+    var total = 0.0;
     for (final n in notes) {
-      final h = n.volumeHoraire > 0 ? n.volumeHoraire : 1.0;
-      weighted += n.note * h;
-      hours += h;
+      total += n.note;
     }
-    if (hours == 0) return 0;
-    return (weighted / hours * 100).roundToDouble() / 100;
+    return (total / notes.length * 100).roundToDouble() / 100;
   }
 
   // ---------------------------------------------------------------------
