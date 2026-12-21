@@ -1,0 +1,7 @@
+# Eclipse / Java build output
+/build/
+/target/
+*.class
+
+# Packaged output
+*.war
