@@ -1,4 +1,5 @@
 import '../models/student_model.dart';
+import '../widgets/class_overview_card.dart' show ClassStats;
 
 /// A small in-memory copy of the `db_isi_fta` data, used only when the REST
 /// service cannot be reached.
@@ -137,6 +138,27 @@ class OfflineStudentStore {
       total += n.note;
     }
     return (total / notes.length * 100).roundToDouble() / 100;
+  }
+
+  /// The same figures the service computes, over the seeded rows.
+  ClassStats getStats() {
+    _seed();
+    final all = _notes.values.expand((n) => n).toList();
+    final passed = all.where((n) => n.isPass).length;
+    final average = all.isEmpty
+        ? 0.0
+        : (all.map((n) => n.note).reduce((a, b) => a + b) /
+                  all.length *
+                  100)
+                  .roundToDouble() /
+              100;
+    return ClassStats(
+      etudiants: _students.length,
+      notes: all.length,
+      moyenneClasse: average,
+      admis: passed,
+      ajournes: all.length - passed,
+    );
   }
 
   // ---------------------------------------------------------------------

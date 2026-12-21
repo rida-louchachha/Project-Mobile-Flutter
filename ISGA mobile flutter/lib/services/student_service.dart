@@ -1,6 +1,7 @@
 import 'package:dio/dio.dart';
 import '../core/constants.dart';
 import '../models/student_model.dart';
+import '../widgets/class_overview_card.dart' show ClassStats;
 import 'offline_student_store.dart';
 
 /// Talks to the students REST service deployed at
@@ -28,6 +29,9 @@ class StudentService {
 
   String get _matieresBase =>
       '${ApiConstants.resolvedStudentApiBase}${ApiConstants.matieresEndpoint}';
+
+  String get _statsBase =>
+      '${ApiConstants.resolvedStudentApiBase}${ApiConstants.statsEndpoint}';
 
   /// Runs [live]; if the backend is unreachable, returns [fallback] instead.
   /// A genuine API answer — including a 4xx the server deliberately returned
@@ -139,6 +143,16 @@ class StudentService {
       }
       return 0;
     }, () => _store.getMoyenne(id));
+  }
+
+  // GET /stats
+  Future<ClassStats> getStats() {
+    return _withFallback(() async {
+      final response = await _dio.get(_statsBase);
+      return ClassStats.fromJson(
+        Map<String, dynamic>.from(response.data as Map),
+      );
+    }, () => _store.getStats());
   }
 
   // GET /matieres

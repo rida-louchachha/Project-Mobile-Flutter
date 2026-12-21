@@ -9,13 +9,14 @@ import {
   refreshOutline, schoolOutline, searchCircleOutline, chevronForward, trashOutline,
 } from 'ionicons/icons';
 import { StudentService } from '../../services/student.service';
+import { ClassOverviewComponent } from '../../components/class-overview/class-overview.component';
 import { NavigationStateService } from '../../services/navigation-state.service';
-import { Student } from '../../models/student.model';
+import { Student, ClassStats } from '../../models/student.model';
 
 @Component({
   selector: 'app-students-page',
   standalone: true,
-  imports: [CommonModule, FormsModule, IonContent, IonRefresher, IonRefresherContent, IonIcon, IonSpinner],
+  imports: [CommonModule, FormsModule, IonContent, IonRefresher, IonRefresherContent, IonIcon, IonSpinner, ClassOverviewComponent],
   template: `
     <ion-content>
       <ion-refresher slot="fixed" (ionRefresh)="doRefresh($event)">
@@ -76,6 +77,9 @@ import { Student } from '../../models/student.model';
             <p class="state-text">Try a different search term</p>
           </div>
         } @else {
+          @if (stats) {
+            <app-class-overview [stats]="stats"></app-class-overview>
+          }
           <div class="student-list">
             @for (student of filteredStudents; track student.id) {
               <div class="student-card" (click)="openDetail(student)">
@@ -202,7 +206,24 @@ export class StudentsPage implements OnInit {
     });
   }
 
-  ngOnInit() { this.loadStudents(); }
+  stats: ClassStats | null = null;
+
+  ngOnInit() {
+    this.loadStudents();
+    this.loadStats();
+  }
+
+  /**
+   * The class summary is loaded separately from the list, so a slow or
+   * failing summary never delays the students themselves; on failure the
+   * card is simply not rendered.
+   */
+  private loadStats() {
+    this.studentService.getStats().subscribe({
+      next: s => (this.stats = s),
+      error: () => (this.stats = null),
+    });
+  }
 
   get filteredStudents(): Student[] {
     if (!this.searchQuery) return this.students;
@@ -216,6 +237,7 @@ export class StudentsPage implements OnInit {
   }
 
   loadStudents() {
+    this.loadStats();
     this.loading = true;
     this.error = '';
     this.studentService.getAll().subscribe({

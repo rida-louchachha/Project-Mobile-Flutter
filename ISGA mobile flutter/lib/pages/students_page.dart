@@ -4,6 +4,7 @@ import '../core/theme.dart';
 import '../models/student_model.dart';
 import '../providers/student_provider.dart';
 import '../services/student_service.dart';
+import '../widgets/class_overview_card.dart';
 import 'student_detail_page.dart';
 import 'student_form_page.dart';
 
@@ -106,6 +107,17 @@ class _StudentsPageState extends ConsumerState<StudentsPage> {
                   : const SizedBox.shrink(),
             ) ??
             const SizedBox.shrink(),
+
+        // Class overview: aggregate figures above the list. It is hidden
+        // while loading or on error rather than showing a placeholder, so a
+        // slow summary never delays the list itself.
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 20),
+          child: ref.watch(classStatsProvider).maybeWhen(
+            data: (stats) => ClassOverviewCard(stats: stats),
+            orElse: () => const SizedBox.shrink(),
+          ),
+        ),
 
         // Student count
         studentsAsync.whenOrNull(

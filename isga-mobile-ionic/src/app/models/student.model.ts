@@ -88,6 +88,25 @@ export function matiereFromJson(json: any): Matiere {
   };
 }
 
+/** Aggregate figures the /api/stats endpoint returns for the whole class. */
+export interface ClassStats {
+  etudiants: number;
+  notes: number;
+  moyenneClasse: number;
+  admis: number;
+  ajournes: number;
+}
+
+export function classStatsFromJson(json: any): ClassStats {
+  return {
+    etudiants: Number(json?.etudiants ?? 0),
+    notes: Number(json?.notes ?? 0),
+    moyenneClasse: Number(json?.moyenneClasse ?? 0),
+    admis: Number(json?.admis ?? 0),
+    ajournes: Number(json?.ajournes ?? 0),
+  };
+}
+
 /** The mention that goes with an average, on the usual /20 scale. */
 export function mentionFor(moyenne: number): string {
   if (moyenne >= 16) return 'Tres bien';

@@ -44,6 +44,7 @@ import dao.Student;
  *   GET    /api/etudiants/{id}/notes   marks, with the subject of each
  *   GET    /api/etudiants/{id}/moyenne mean of the marks
  *   GET    /api/matieres               every subject
+ *   GET    /api/stats                  figures for the class overview
  * </pre>
  */
 @WebServlet(urlPatterns = { "/api/*" })
@@ -105,6 +106,11 @@ public class EtudiantApiServlet extends HttpServlet {
         try {
             if (parts.length == 1 && parts[0].equals("matieres")) {
                 out.print(matieresToJson(dao.getAllMatieres()));
+                return;
+            }
+
+            if (parts.length == 1 && parts[0].equals("stats")) {
+                out.print(statsToJson());
                 return;
             }
 
@@ -252,6 +258,58 @@ public class EtudiantApiServlet extends HttpServlet {
         sb.append("\"prenom\":").append(quote(s.getPrenomStudent())).append(',');
         sb.append("\"adresse\":").append(quote(s.getAdressStudent())).append(',');
         sb.append("\"telephone\":").append(quote(s.getTelStudent()));
+        return sb.append('}').toString();
+    }
+
+    /**
+     * Figures for the class overview: how many students and marks exist, the
+     * class average, and how many marks are a pass.
+     *
+     * Counted in one round trip rather than by asking for every student's
+     * average in turn, which would be one request per student.
+     */
+    private String statsToJson() {
+        int students = 0;
+        int marks = 0;
+        int passed = 0;
+        double average = 0;
+
+        try {
+            Class.forName(DB_DRIVER);
+            try (Connection con =
+                         DriverManager.getConnection(DB_URL, DB_USER, DB_PASS)) {
+
+                try (PreparedStatement ps = con.prepareStatement(
+                             "SELECT COUNT(*) FROM ETUDIANTS");
+                     ResultSet rs = ps.executeQuery()) {
+                    if (rs.next()) students = rs.getInt(1);
+                }
+
+                try (PreparedStatement ps = con.prepareStatement(
+                             "SELECT COUNT(*) AS total,"
+                           + " SUM(CASE WHEN NOTES >= 10 THEN 1 ELSE 0 END) AS passed,"
+                           + " AVG(NOTES) AS moyenne"
+                           + " FROM NOTES");
+                     ResultSet rs = ps.executeQuery()) {
+                    if (rs.next()) {
+                        marks = rs.getInt("total");
+                        passed = rs.getInt("passed");
+                        average = rs.getDouble("moyenne");
+                    }
+                }
+            }
+        } catch (Exception e) {
+            // An unreadable summary must not take the whole request down.
+            return "{\"etudiants\":0,\"notes\":0,\"moyenneClasse\":0,"
+                 + "\"admis\":0,\"ajournes\":0}";
+        }
+
+        StringBuilder sb = new StringBuilder("{");
+        sb.append("\"etudiants\":").append(students).append(',');
+        sb.append("\"notes\":").append(marks).append(',');
+        sb.append("\"moyenneClasse\":").append(round2(average)).append(',');
+        sb.append("\"admis\":").append(passed).append(',');
+        sb.append("\"ajournes\":").append(marks - passed);
         return sb.append('}').toString();
     }
 

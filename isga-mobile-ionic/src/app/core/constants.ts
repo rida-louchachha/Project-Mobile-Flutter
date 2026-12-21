@@ -8,4 +8,5 @@ export const ApiConstants = {
   studentApiBase: 'http://localhost:8080/RestProjectForExam/api',
   etudiantsEndpoint: '/etudiants',
   matieresEndpoint: '/matieres',
+  statsEndpoint: '/stats',
 };

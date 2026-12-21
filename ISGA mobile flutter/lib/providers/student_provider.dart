@@ -1,5 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../models/student_model.dart';
+import '../widgets/class_overview_card.dart' show ClassStats;
 import '../services/student_service.dart';
 import 'weather_provider.dart';
 
@@ -57,6 +58,14 @@ final studentNotesProvider =
 
 final studentMoyenneProvider = FutureProvider.family<double, int>((ref, id) {
   return ref.read(studentServiceProvider).getMoyenne(id);
+});
+
+/// Aggregate figures for the whole class, shown above the list.
+final classStatsProvider = FutureProvider<ClassStats>((ref) {
+  // Recomputed whenever the list changes, so adding or deleting a student
+  // updates the summary rather than leaving a stale count on screen.
+  ref.watch(studentsProvider);
+  return ref.read(studentServiceProvider).getStats();
 });
 
 /// Every subject the school offers, shared by the detail screen.

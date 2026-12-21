@@ -12,6 +12,8 @@ import {
   studentToJson,
   studentNoteFromJson,
   matiereFromJson,
+  ClassStats,
+  classStatsFromJson,
 } from '../models/student.model';
 
 @Injectable({ providedIn: 'root' })
@@ -49,6 +51,10 @@ export class StudentService {
 
   private get matieresBase(): string {
     return `${this.resolveStudentApiBaseUrl()}${ApiConstants.matieresEndpoint}`;
+  }
+
+  private get statsBase(): string {
+    return `${this.resolveStudentApiBaseUrl()}${ApiConstants.statsEndpoint}`;
   }
 
   /** Native HTTP via Capacitor (no CORS, no ATS issues for HTTP). */
@@ -146,6 +152,13 @@ export class StudentService {
         }
         return 0;
       }),
+      catchError(this.toFriendlyError),
+    );
+  }
+
+  getStats(): Observable<ClassStats> {
+    return this.request<any>('GET', this.statsBase).pipe(
+      map(data => classStatsFromJson(data)),
       catchError(this.toFriendlyError),
     );
   }
