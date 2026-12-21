@@ -18,6 +18,10 @@ export const routes: Routes = [
     loadComponent: () => import('./pages/student-form/student-form.page').then(m => m.StudentFormPage),
   },
   {
+    path: 'calculator',
+    loadComponent: () => import('./pages/calculator/calculator.page').then(m => m.CalculatorPage),
+  },
+  {
     path: '',
     redirectTo: 'tabs',
     pathMatch: 'full',
