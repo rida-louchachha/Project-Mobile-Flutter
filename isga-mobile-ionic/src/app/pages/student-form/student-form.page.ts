@@ -94,7 +94,7 @@ import { Student } from '../../models/student.model';
         border: 1px solid transparent; background: rgba(28, 32, 56, 0.5);
         color: var(--app-white); font-size: 15px; outline: none;
         &::placeholder { color: var(--app-white-50); }
-        &:focus { border-color: var(--app-primary-cyan); }
+        &:focus { border-color: var(--app-primary); }
       }
       input[type="date"] {
         color-scheme: dark;
@@ -111,14 +111,14 @@ import { Student } from '../../models/student.model';
       font-size: 12px; font-weight: 400; color: var(--app-white-50); text-align: center;
       transition: all 0.2s;
       &.selected {
-        background: linear-gradient(135deg, var(--app-primary-cyan), var(--app-primary-blue));
+        background: linear-gradient(135deg, var(--app-primary), var(--app-primary-deep));
         border: none; font-weight: 600; color: var(--app-white);
       }
     }
 
     .save-btn {
       width: 100%; height: 52px; border-radius: 14px; border: none;
-      background: var(--app-primary-cyan); color: var(--app-background);
+      background: var(--app-primary); color: var(--app-background);
       font-size: 16px; font-weight: 600; cursor: pointer;
       display: flex; align-items: center; justify-content: center;
       &:disabled { opacity: 0.7; cursor: not-allowed; }

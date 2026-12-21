@@ -123,17 +123,17 @@ type Operator = '+' | '-' | '×' | '÷';
       transition: background 0.15s ease, transform 0.08s ease;
     }
     .key:active { transform: scale(0.94); background: rgba(255,255,255,0.14); }
-    .key.fn { color: var(--app-primary-cyan); background: rgba(0,212,255,0.08); }
+    .key.fn { color: var(--app-primary); background: rgba(168, 85, 247,0.08); }
     .key.op {
-      color: var(--app-primary-cyan); background: rgba(0,212,255,0.12);
+      color: var(--app-primary); background: rgba(168, 85, 247,0.12);
       font-size: 26px;
     }
     .key.op.active {
-      background: linear-gradient(135deg, var(--app-primary-cyan), var(--app-primary-blue));
+      background: linear-gradient(135deg, var(--app-primary), var(--app-primary-deep));
       color: #0B0F1E;
     }
     .key.equals {
-      background: linear-gradient(135deg, var(--app-primary-cyan), var(--app-primary-blue));
+      background: linear-gradient(135deg, var(--app-primary), var(--app-primary-deep));
       color: #0B0F1E; font-weight: 700;
     }
     .key ion-icon { font-size: 22px; }

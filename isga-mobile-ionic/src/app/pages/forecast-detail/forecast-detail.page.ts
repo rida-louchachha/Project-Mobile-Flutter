@@ -119,7 +119,7 @@ import { getWeatherAsset, formatHour, formatDayName, isToday, isTomorrow, format
     .hero-card {
       margin: 8px 20px 0; padding: 24px;
       border-radius: 28px;
-      background: linear-gradient(135deg, #00B4D8, #0077B6, #005A8D);
+      background: linear-gradient(135deg, var(--app-primary), var(--app-primary-deep), #005A8D);
       box-shadow: 0 8px 24px rgba(0, 180, 216, 0.3);
     }
     .hero-label { font-size: 16px; font-weight: 400; color: var(--app-white-70); text-align: center; }
@@ -160,7 +160,7 @@ import { getWeatherAsset, formatHour, formatDayName, isToday, isTomorrow, format
       width: calc(100% - 40px); cursor: pointer; -webkit-tap-highlight-color: transparent;
       transition: background 0.2s;
       &.selected {
-        background: linear-gradient(135deg, #00B4D8, #0077B6);
+        background: linear-gradient(135deg, var(--app-primary), var(--app-primary-deep));
         border: none;
       }
       .day-name {

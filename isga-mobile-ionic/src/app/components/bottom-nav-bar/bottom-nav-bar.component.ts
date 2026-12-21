@@ -14,13 +14,8 @@ import {
   standalone: true,
   imports: [CommonModule, IonIcon],
   template: `
-    <div class="wave-nav">
-      <svg class="wave-bg" viewBox="0 0 400 92" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
-        <path d="M0,32 L148,32 Q165,32 172,18 Q180,2 200,0 Q220,2 228,18 Q235,32 252,32 L400,32 L400,92 L0,92 Z"
-              fill="var(--app-nav-bar)"/>
-        <path d="M0,32 L148,32 Q165,32 172,18 Q180,2 200,0 Q220,2 228,18 Q235,32 252,32 L400,32"
-              fill="none" stroke="rgba(0,212,255,0.15)" stroke-width="0.5"/>
-      </svg>
+    <div class="flat-nav">
+      <div class="bar-bg"></div>
 
       <button class="center-button" (click)="tabChange.emit(2)" [class.active]="currentIndex === 2">
         <span>ISGA</span>
@@ -50,33 +45,33 @@ import {
   styles: [`
     :host { display: block; }
 
-    .wave-nav {
+    .flat-nav {
       position: relative;
       height: 90px;
       flex-shrink: 0;
     }
 
-    .wave-bg {
+    .bar-bg {
       position: absolute;
       inset: 0;
-      width: 100%;
-      height: 100%;
+      background: var(--app-nav-bar);
+      border-top: 1px solid rgba(168, 85, 247, 0.18);
     }
 
     .center-button {
       position: absolute;
-      top: -22px;
+      top: 10px;
       left: 50%;
       transform: translateX(-50%);
-      width: 64px;
-      height: 64px;
-      border-radius: 50%;
+      width: 58px;
+      height: 58px;
+      border-radius: 18px;
       border: none;
-      background: linear-gradient(135deg, var(--app-primary-cyan), var(--app-primary-blue));
+      background: linear-gradient(135deg, var(--app-primary), var(--app-primary-deep));
       display: flex;
       align-items: center;
       justify-content: center;
-      box-shadow: 0 4px 16px rgba(0, 212, 255, 0.4);
+      box-shadow: 0 4px 18px rgba(168, 85, 247, 0.45);
       z-index: 10;
       cursor: pointer;
       -webkit-tap-highlight-color: transparent;
@@ -130,9 +125,9 @@ import {
       }
 
       &.active {
-        ion-icon { color: var(--app-primary-cyan); }
+        ion-icon { color: var(--app-primary); }
         span {
-          color: var(--app-primary-cyan);
+          color: var(--app-primary);
           font-weight: 600;
         }
       }

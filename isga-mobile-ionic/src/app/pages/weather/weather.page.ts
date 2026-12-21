@@ -135,29 +135,29 @@ import { getWeatherAsset, formatWeatherDate, formatHour, formatDayName, isToday 
     }
     .retry-btn {
       margin-top: 24px; padding: 10px 24px; border-radius: 8px; border: none;
-      background: var(--app-primary-cyan); color: var(--app-background);
+      background: var(--app-primary); color: var(--app-background);
       font-size: 14px; font-weight: 600; display: flex; align-items: center; gap: 6px; cursor: pointer;
     }
 
     .header-section { padding: 16px 20px 8px; text-align: center; }
     .location-row {
       display: flex; align-items: center; justify-content: center; gap: 4px;
-      .loc-icon { font-size: 18px; color: var(--app-primary-cyan); }
+      .loc-icon { font-size: 18px; color: var(--app-primary); }
       .loc-name { font-size: 16px; font-weight: 500; color: var(--app-white); }
       .more-icon { font-size: 18px; color: var(--app-white-50); margin-left: 4px; }
     }
     .updated-badge {
       display: inline-flex; align-items: center; gap: 6px; margin-top: 4px;
       padding: 3px 10px; border-radius: 12px;
-      background: rgba(0, 212, 255, 0.15);
-      .dot { width: 6px; height: 6px; border-radius: 50%; background: var(--app-accent-cyan); }
-      span { font-size: 11px; color: var(--app-accent-cyan); }
+      background: rgba(168, 85, 247, 0.15);
+      .dot { width: 6px; height: 6px; border-radius: 50%; background: var(--app-accent); }
+      span { font-size: 11px; color: var(--app-accent); }
     }
     .weather-icon-wrap {
       position: relative; height: 160px; display: flex; align-items: center; justify-content: center; margin-top: 20px;
       .icon-glow {
         position: absolute; width: 120px; height: 120px; border-radius: 50%;
-        box-shadow: 0 0 60px 20px rgba(0, 212, 255, 0.15);
+        box-shadow: 0 0 60px 20px rgba(168, 85, 247, 0.15);
       }
       .weather-icon { width: 150px; height: 150px; object-fit: contain; position: relative; z-index: 1; }
     }
@@ -167,7 +167,7 @@ import { getWeatherAsset, formatWeatherDate, formatHour, formatDayName, isToday 
       .temp-degree { font-size: 36px; font-weight: 300; color: var(--app-white-70); padding-top: 8px; }
     }
     .condition-text { font-size: 22px; font-weight: 500; color: var(--app-white); margin-top: 4px; }
-    .date-text { font-size: 14px; color: var(--app-primary-cyan); margin-top: 4px; }
+    .date-text { font-size: 14px; color: var(--app-primary); margin-top: 4px; }
 
     .stats-row {
       margin: 16px 20px; padding: 16px 0; display: flex; align-items: center;
@@ -201,7 +201,7 @@ import { getWeatherAsset, formatWeatherDate, formatHour, formatDayName, isToday 
       .hour-icon { width: 36px; height: 36px; object-fit: contain; }
       .hour-temp { font-size: 16px; font-weight: 600; color: var(--app-white-70); }
       &.selected {
-        background: linear-gradient(135deg, #00B4D8, #0077B6); border: none;
+        background: linear-gradient(135deg, var(--app-primary), var(--app-primary-deep)); border: none;
         .hour-time { font-weight: 600; color: var(--app-white); }
         .hour-temp { color: var(--app-white); }
       }
@@ -213,7 +213,7 @@ import { getWeatherAsset, formatWeatherDate, formatHour, formatDayName, isToday 
       width: calc(100% - 40px); cursor: pointer; -webkit-tap-highlight-color: transparent;
       .day-name {
         width: 50px; font-size: 14px; font-weight: 400; color: var(--app-white-70); text-align: left;
-        &.today { font-weight: 600; color: var(--app-primary-cyan); }
+        &.today { font-weight: 600; color: var(--app-primary); }
       }
       .day-icon { width: 32px; height: 32px; object-fit: contain; margin-left: 8px; }
       .day-condition { flex: 1; font-size: 13px; color: var(--app-white-70); margin-left: 12px; text-align: left; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

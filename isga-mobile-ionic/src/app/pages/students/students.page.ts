@@ -83,7 +83,7 @@ import { Student, ClassStats } from '../../models/student.model';
           <div class="student-list">
             @for (student of filteredStudents; track student.id) {
               <div class="student-card" (click)="openDetail(student)">
-                <div class="avatar" [style.background]="'linear-gradient(135deg, #00B4D8, #0077B6)'">
+                <div class="avatar" [style.background]="'linear-gradient(135deg, var(--app-primary), var(--app-primary-deep))'">
                   {{ getInitials(student) }}
                 </div>
                 <div class="info">
@@ -121,7 +121,7 @@ import { Student, ClassStats } from '../../models/student.model';
     .add-btn {
       display: flex; align-items: center; gap: 4px; padding: 8px 14px;
       border-radius: 12px; border: none; cursor: pointer;
-      background: linear-gradient(135deg, var(--app-primary-cyan), var(--app-primary-blue));
+      background: linear-gradient(135deg, var(--app-primary), var(--app-primary-deep));
       ion-icon { font-size: 18px; color: var(--app-white); }
       span { font-size: 13px; font-weight: 600; color: var(--app-white); }
     }
@@ -133,7 +133,7 @@ import { Student, ClassStats } from '../../models/student.model';
         width: 100%; padding: 12px 40px 12px 40px; border-radius: 14px; border: 1px solid transparent;
         background: rgba(28, 32, 56, 0.6); color: var(--app-white); font-size: 14px; outline: none;
         &::placeholder { color: var(--app-white-30); }
-        &:focus { border-color: var(--app-primary-cyan); }
+        &:focus { border-color: var(--app-primary); }
       }
       .clear-btn {
         position: absolute; right: 12px; top: 50%; transform: translateY(-50%);
@@ -153,7 +153,7 @@ import { Student, ClassStats } from '../../models/student.model';
     }
     .retry-btn {
       margin-top: 20px; padding: 10px 24px; border-radius: 8px; border: none;
-      background: var(--app-primary-cyan); color: var(--app-background);
+      background: var(--app-primary); color: var(--app-background);
       font-size: 14px; font-weight: 600; display: flex; align-items: center; gap: 6px; cursor: pointer;
     }
 
@@ -174,7 +174,7 @@ import { Student, ClassStats } from '../../models/student.model';
     .email-text { font-size: 12px; color: var(--app-white-50); margin-top: 3px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; display: flex; align-items: center; gap: 4px; }
     .email-text ion-icon { font-size: 12px; color: var(--app-white-30, rgba(255,255,255,0.3)); }
     .phone-badge { display: flex; align-items: center; gap: 4px; padding: 4px 10px; border-radius: 8px; font-size: 10px; font-weight: 600; white-space: nowrap;
-      background: rgba(0, 212, 255, 0.12); color: #00D4FF; }
+      background: rgba(168, 85, 247, 0.12); color: var(--app-primary); }
     .phone-badge ion-icon { font-size: 11px; }
     .status-badge {
       padding: 4px 10px; border-radius: 8px; font-size: 10px;

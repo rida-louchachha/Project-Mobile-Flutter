@@ -34,9 +34,9 @@ import { calculatorOutline } from 'ionicons/icons';
     }
     .logo-circle {
       width: 120px; height: 120px; border-radius: 50%;
-      background: linear-gradient(135deg, var(--app-primary-cyan), var(--app-primary-blue));
+      background: linear-gradient(135deg, var(--app-primary), var(--app-primary-deep));
       display: flex; align-items: center; justify-content: center;
-      box-shadow: 0 0 40px 8px rgba(0, 212, 255, 0.3);
+      box-shadow: 0 0 40px 8px rgba(168, 85, 247, 0.3);
       span {
         font-size: 28px; font-weight: 800; color: var(--app-white); letter-spacing: 2px;
       }
@@ -52,10 +52,10 @@ import { calculatorOutline } from 'ionicons/icons';
     }
     .calc-btn {
       margin-top: 32px; padding: 14px 28px; border: none; border-radius: 16px;
-      background: linear-gradient(135deg, var(--app-primary-cyan), var(--app-primary-blue));
+      background: linear-gradient(135deg, var(--app-primary), var(--app-primary-deep));
       color: #0B0F1E; font-size: 16px; font-weight: 600; cursor: pointer;
       display: flex; align-items: center; gap: 10px;
-      box-shadow: 0 6px 20px rgba(0, 212, 255, 0.25);
+      box-shadow: 0 6px 20px rgba(168, 85, 247, 0.25);
       transition: transform 0.08s ease;
     }
     .calc-btn:active { transform: scale(0.96); }

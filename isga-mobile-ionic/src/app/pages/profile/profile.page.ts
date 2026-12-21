@@ -84,7 +84,7 @@ interface Tile {
 
     .avatar {
       width: 70px; height: 70px; border-radius: 22px;
-      background: linear-gradient(135deg, var(--app-primary-cyan), var(--app-primary-blue));
+      background: linear-gradient(135deg, var(--app-primary), var(--app-primary-deep));
       display: flex; align-items: center; justify-content: center;
       margin: 8px auto 0;
       span { font-size: 26px; font-weight: 700; color: var(--app-white); }
@@ -136,7 +136,7 @@ export class ProfilePage {
   infoTiles: Tile[] = [
     { icon: 'school-outline', color: '#4CAF50', value: 'Informatique', label: 'Program' },
     { icon: 'calendar-outline', color: '#FFA726', value: '3rd Year', label: 'Level' },
-    { icon: 'ribbon-outline', color: '#00D4FF', value: 'CNE0123', label: 'CNE' },
+    { icon: 'ribbon-outline', color: 'var(--app-primary)', value: 'CNE0123', label: 'CNE' },
     { icon: 'checkmark-circle-outline', color: '#4CAF50', value: 'INSCRIT', label: 'Status' },
   ];
 

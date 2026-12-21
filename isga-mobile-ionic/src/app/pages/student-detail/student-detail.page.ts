@@ -115,12 +115,12 @@ import {
       display: flex; align-items: center; justify-content: center; cursor: pointer;
       ion-icon { font-size: 18px; color: var(--app-white-70); }
     }
-    .edit-btn ion-icon { color: var(--app-primary-cyan); }
+    .edit-btn ion-icon { color: var(--app-primary); }
     .bar-title { font-size: 16px; font-weight: 500; color: var(--app-white); }
 
     .hero-card {
       margin: 8px 20px 0; padding: 24px; border-radius: 24px;
-      background: linear-gradient(135deg, #00B4D8, #0077B6, #005A8D);
+      background: linear-gradient(135deg, var(--app-primary), var(--app-primary-deep), #005A8D);
       box-shadow: 0 6px 20px rgba(0, 180, 216, 0.25);
       text-align: center;
     }
@@ -146,11 +146,11 @@ import {
     }
     .section-head {
       display: flex; align-items: center; gap: 8px; margin-bottom: 12px;
-      ion-icon { font-size: 18px; color: var(--app-primary-cyan); }
+      ion-icon { font-size: 18px; color: var(--app-primary); }
       span { font-size: 15px; font-weight: 600; color: var(--app-white); }
     }
     .avg-row { display: flex; align-items: baseline; }
-    .avg-value { font-size: 36px; font-weight: 700; color: var(--app-primary-cyan); }
+    .avg-value { font-size: 36px; font-weight: 700; color: var(--app-primary); }
     .avg-suffix { font-size: 16px; color: var(--app-white-50); margin-left: 8px; }
     .mention-badge { margin-left: auto; padding: 6px 12px; border-radius: 10px; font-size: 13px; font-weight: 600; }
     .note-subject small { display: block; font-size: 11px; color: var(--app-white-30, rgba(255,255,255,0.3)); margin-top: 2px; }
@@ -158,7 +158,7 @@ import {
 
     .notes-header {
       display: flex; align-items: center; gap: 8px; padding: 12px 20px 4px;
-      ion-icon { font-size: 18px; color: var(--app-primary-cyan); }
+      ion-icon { font-size: 18px; color: var(--app-primary); }
       span { font-size: 20px; font-weight: 600; color: var(--app-white); }
     }
     .note-row {
@@ -229,7 +229,7 @@ export class StudentDetailPage implements OnInit {
 
   mentionColor(moyenne: number): string {
     if (moyenne >= 14) return '#4CAF50';
-    if (moyenne >= 10) return '#00D4FF';
+    if (moyenne >= 10) return 'var(--app-primary)';
     return '#EF5350';
   }
 

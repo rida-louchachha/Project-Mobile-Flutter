@@ -27,7 +27,7 @@ import { ClassStats, mentionFor } from '../../models/student.model';
           <svg viewBox="0 0 120 120" class="ring">
             <defs>
               <linearGradient id="ringGrad" x1="0" y1="0" x2="1" y2="1">
-                <stop offset="0%" stop-color="#00D4FF"/>
+                <stop offset="0%" stop-color="var(--app-primary)"/>
                 <stop offset="100%" stop-color="#4CAF50"/>
               </linearGradient>
             </defs>
@@ -58,7 +58,7 @@ import { ClassStats, mentionFor } from '../../models/student.model';
 
         <div class="lines">
           <div class="line">
-            <span class="bullet" style="background:#00D4FF"></span>
+            <span class="bullet" style="background:var(--app-primary)"></span>
             <span class="label">Students</span>
             <span class="value">{{ stats.etudiants }}</span>
           </div>

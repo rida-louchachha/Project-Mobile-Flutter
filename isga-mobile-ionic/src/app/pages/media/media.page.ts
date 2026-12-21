@@ -170,7 +170,7 @@ const AUDIO_PATH = 'assets/media/fatiha.mp3';
       padding: 10px 12px; border-radius: 8px; border: none;
       background: transparent; cursor: pointer; color: var(--app-white);
       font-size: 14px; -webkit-tap-highlight-color: transparent;
-      ion-icon { font-size: 18px; color: var(--app-primary-cyan); }
+      ion-icon { font-size: 18px; color: var(--app-primary); }
     }
     .menu-item:hover, .menu-item:active { background: rgba(255,255,255,0.06); }
     .menu-divider { height: 1px; background: rgba(255,255,255,0.06); margin: 2px 0; }
@@ -203,7 +203,7 @@ const AUDIO_PATH = 'assets/media/fatiha.mp3';
       position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
     }
     .spinner {
-      width: 32px; height: 32px; border: 3px solid var(--app-primary-cyan);
+      width: 32px; height: 32px; border: 3px solid var(--app-primary);
       border-top-color: transparent; border-radius: 50%;
       animation: spin 0.8s linear infinite;
     }
@@ -213,7 +213,7 @@ const AUDIO_PATH = 'assets/media/fatiha.mp3';
     .indicator {
       height: 8px; width: 8px; border-radius: 4px;
       background: var(--app-white-30); transition: all 0.25s ease;
-      &.active { background: var(--app-primary-cyan); }
+      &.active { background: var(--app-primary); }
     }
 
     .overlay {
@@ -240,7 +240,7 @@ const AUDIO_PATH = 'assets/media/fatiha.mp3';
     }
     .audio-cover {
       width: 120px; height: 120px; border-radius: 28px; margin: 8px auto 18px;
-      background: linear-gradient(135deg, var(--app-primary-cyan), var(--app-primary-blue));
+      background: linear-gradient(135deg, var(--app-primary), var(--app-primary-deep));
       display: flex; align-items: center; justify-content: center;
       box-shadow: 0 12px 30px rgba(0, 180, 216, 0.35);
       ion-icon { font-size: 56px; color: var(--app-white); }
@@ -260,11 +260,11 @@ const AUDIO_PATH = 'assets/media/fatiha.mp3';
     .progress-bar::-webkit-slider-thumb {
       -webkit-appearance: none; appearance: none;
       width: 14px; height: 14px; border-radius: 50%;
-      background: var(--app-primary-cyan); border: none; cursor: pointer;
+      background: var(--app-primary); border: none; cursor: pointer;
     }
     .progress-bar::-moz-range-thumb {
       width: 14px; height: 14px; border-radius: 50%;
-      background: var(--app-primary-cyan); border: none; cursor: pointer;
+      background: var(--app-primary); border: none; cursor: pointer;
     }
 
     .controls-row {
@@ -278,7 +278,7 @@ const AUDIO_PATH = 'assets/media/fatiha.mp3';
     }
     .ctrl-btn.primary {
       width: 64px; height: 64px;
-      background: linear-gradient(135deg, var(--app-primary-cyan), var(--app-primary-blue));
+      background: linear-gradient(135deg, var(--app-primary), var(--app-primary-deep));
       box-shadow: 0 6px 16px rgba(0, 180, 216, 0.4);
       ion-icon { font-size: 28px; }
     }
